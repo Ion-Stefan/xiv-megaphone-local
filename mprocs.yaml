@@ -1,0 +1,7 @@
+procs:
+  speech-server:
+    cmd: ["./run.sh"]
+    cwd: "svc/local-tts"
+  frontend:
+    cmd: ["npm", "run", "dev"]
+    cwd: "frontend"

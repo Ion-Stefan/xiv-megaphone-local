@@ -1,0 +1,30 @@
+{
+  "_comment": "Editable speaker -> voice rules. 'speakers' maps an exact speaker name to a roster id (or a variant like hyur_m_2). 'name_patterns' are case-insensitive regular expressions tried in order against the lower-cased speaker name. 'model_chara' maps a ModelChara id (as sent by TextToTalk) to a roster id; fill it in for creatures whose names give no hint. 'default' is used when nothing else matches.",
+  "default": "narrator",
+  "speakers": {
+    "matoya": "elder_f",
+    "louisoix": "elder_m",
+    "midgardsormr": "dragon",
+    "hraesvelgr": "dragon",
+    "nidhogg": "dragon",
+    "vrtra": "dragon",
+    "tiamat": "dragon",
+    "bahamut": "dragon",
+    "ifrit": "dragon",
+    "titan": "dragon",
+    "ramuh": "dragon",
+    "feo ul": "sprite",
+    "titania": "sprite"
+  },
+  "name_patterns": [
+    { "pattern": "moogle|^mog[a-z]|^kup[a-z]|^pukl?[a-z]* p", "voice": "moogle" },
+    { "pattern": "sylph|[a-z]xio$|pixie|fuath|nu mou", "voice": "sprite" },
+    { "pattern": "goblin|illuminati", "voice": "goblin" },
+    { "pattern": "amalj'aa|kobold|sahagin|ixal|gnath|vanu vanu| vanu$|mamool ja|orc", "voice": "beastman" },
+    { "pattern": "\\bnode\\b|system|drone|sentry|automaton|mammet|omicron|terminal|^n-\\d+|stigma-", "voice": "construct" },
+    { "pattern": "imperial|centurion|legatus|\\bpilus\\b|tribunus|decurion|signifer|\\boptio\\b|garlean", "voice": "imperial" },
+    { "pattern": "pirate|buccaneer|corsair|\\bkraken\\b|sea dog", "voice": "pirate" },
+    { "pattern": "ascian|voidsent", "voice": "villain" }
+  ],
+  "model_chara": {}
+}

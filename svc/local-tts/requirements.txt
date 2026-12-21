@@ -1,0 +1,20 @@
+# Speech server (svc/local-tts). Versions are the ones the server was built and
+# measured with (Python 3.14, CUDA build of PyTorch).
+torch==2.16.0
+torchaudio==2.11.1
+# ZONOS3-Mini / ZAC-1 model classes are not in a released transformers yet.
+transformers @ git+https://github.com/huggingface/transformers@0012fdd57534259b2415c32ae0b7430bdf6bc4ea
+tokenizers==0.23.3
+safetensors==0.8.0
+huggingface_hub==2.8.0
+accelerate==1.16.0
+numpy==2.5.5
+zyphra-textnorm==0.4.3
+# HTTP server
+starlette==1.11.2
+uvicorn==0.58.0
+uvloop==0.24.0
+httptools==0.9.0
+# audio encoding
+lameenc==1.9.0
+soundfile==0.14.0

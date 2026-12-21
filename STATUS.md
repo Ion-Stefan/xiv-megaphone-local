@@ -1,0 +1,281 @@
+# Project status
+
+Written on 2026-12-22, at the point where work was stopped. This file records what
+exists, what was checked and how, what is known to be wrong or unfinished, and what
+to do next. The user-facing guide is [README.md](README.md); the technical reference
+is under [docs/](docs/index.md).
+
+## What this is
+
+XIV Megaphone, local edition: a desktop app that speaks unvoiced Final Fantasy XIV
+dialogue (and, optionally, chat) in cloned voices, with all speech generated on the
+player's own PC. It started from the open-source xiv-megaphone app (MIT, by
+barrcodes), which was only a frontend for a cloud service. The cloud parts were
+removed and a local speech server was written to replace them.
+
+```
+game ── TextToTalk plugin ──ws──► desktop app (Electron) ──http──► speech server (Python, GPU)
+        port 57575                frontend/                         svc/local-tts/, port 57576
+```
+
+## State at a glance
+
+| Area | State |
+|------|-------|
+| Speaking NPC dialogue from the real game | Works. Confirmed by the user in game. |
+| Speed | Faster than real time: 9–12× with the game closed, 4–5× with it running (3–5× in demanding scenes). First audio 75–100 ms (game closed), 100–260 ms in game depending on line length. |
+| Runs fully locally | Yes. No accounts, cloud database, telemetry or auto-update are left in the app. |
+| Distinct voices | 57 voice groups (117 voices). 21 groups are cloned from ElevenLabs recordings; 34 still use stand-in voices; 2 child groups borrow the Lalafell voices. |
+| Even volume, one take per line | Implemented and measured. **Not yet confirmed by ear.** |
+| Party chat | App and server handle it. **Needs one setting in TextToTalk; not yet seen with real party chat.** |
+| Voices page (browse, test, upload) | Implemented, checked inside the running app. **File picker not clicked by hand; full-quality step for uploads has never run.** |
+| Automated tests | Speech server 63, app 105, all passing. Linter clean. |
+
+Nothing is running at the moment: the speech server and the app were stopped on
+request. Start both with `Start XIV Megaphone.cmd` in the installed folder (see
+"Running it").
+
+## What was built
+
+### Speech server (`svc/local-tts`)
+
+- **Model**: ZONOS3-Mini with the ZAC-1 codec (44.1 kHz), chosen after checking the
+  machine (Ryzen 9 3900X, RTX 2070 SUPER 8 GB, WSL2). A lean runtime for the language
+  model (`engines/zonos3_lm.py`: CUDA graphs, `torch.compile`) and a pruned codec
+  decoder make it several times faster than real time.
+- **Voice cloning without training**: the model is prompted with each reference
+  recording, encoded once (`tools/encode_voices.py` → `voices/encoded/`). The prompt
+  state per voice is computed once and kept on disk (`cache/zonos3-prefix/`).
+- **Streaming**: audio is sent while it is generated, as raw PCM; leading silence is
+  dropped; finished lines are cached in memory and on disk.
+- **Voice choice**: by preset override, named character, name rule, body type (child,
+  elder), race and gender, gender, then narrator; the same speaker always gets the
+  same voice (`voices.py`, `voices/roster.json`, `voices/rules.json`).
+- **One take per line**: a line of up to 300 characters is generated in one go, so
+  volume, pace and tone do not change at sentence ends. Longer lines are cut into
+  even parts at sentence ends.
+- **Loudness**: every line is brought to −21 LUFS (ITU-R BS.1770). Each voice's own
+  level is measured in the background once; each line is then steered gently to the
+  target while it plays; cached lines are stored exactly on target.
+- **Speaking rate**: the preset's rate is passed to the model, converted with the
+  length of the text in mind so that short lines do not race.
+- **Chat**: shorthand is spelled out ("brb" → "be right back") and faces such as
+  ":)" are not read.
+- **Uploaded voices**: `PUT /voices/{id}/clip` replaces a voice with a recording
+  (usable at once from a speaker embedding; the full-quality encoding runs by itself
+  when 4.3 GB of graphics memory are free). `DELETE` restores the original.
+- **HTTP API**: `/tts/stream`, `/tts/speak`, `/health`, `/voices`, `/voices/resolve`,
+  `/voices/{id}/clip`, `/metrics`. Details in
+  [docs/backend/local-tts.md](docs/backend/local-tts.md).
+
+### Desktop app (`frontend`)
+
+- **Removed**: sign-in, Supabase, credits and shop, policies, telemetry
+  (OpenTelemetry), auto-update, deep links. The app talks to `127.0.0.1` only.
+- **Playback** rewritten for low delay: raw PCM from the server is scheduled straight
+  onto one long-lived Web Audio context (`audio/stream-player.ts`).
+- **Connection to the game**: tries both `127.0.0.1` and `[::1]` (TextToTalk listens
+  on one of them only); a start-up race that left the app "connecting" forever was
+  fixed.
+- **Sidebar** shows whether the speech engine is ready.
+- **Voices page** (`/voices`): all voices in three tabs (races, other voices,
+  characters), an editable test sentence with a default and a reset, play per voice,
+  replace with a file, restore, add a voice to a pool. English, German, French and
+  Japanese.
+- **Tools**: `scripts/package-win.sh` builds the Windows app from WSL and writes a
+  launcher; `scripts/fake-game.mjs` stands in for the game (`--party` sends party
+  chat).
+
+### Voices
+
+- `voices/roster.json`: 57 entries, each with the description and sample line that
+  were written for ElevenLabs voice design (by the assistant, not by the user).
+- 21 entries have ElevenLabs recordings, three variants each (63 clips in
+  `voices/audio`, encoded in `voices/encoded`): the eight playable races in both
+  genders, elders in both genders, moogles, beast tribes, sprites.
+- 34 entries have no recording yet and use a stand-in voice shipped with the model:
+  goblin, dragon, construct, imperial, villain, pirate, narrator, and the 27 named
+  characters (Alphinaud, Alisaie, Y'shtola, Thancred, Urianger, G'raha Tia,
+  Estinien, Tataru, Krile, Emet-Selch, Wuk Lamat, Cid, Aymeric, Haurchefant, Zenos,
+  Venat, Ryne, Lyse, Raubahn, Nanamo, Merlwyb, Kan-E-Senna, Hien, Yugiri,
+  Hildibrand, Hythlodaeus, Fandaniel).
+- The two child entries borrow the Lalafell recordings (see "Known problems").
+
+## Running it
+
+1. Windows: double-click `Start XIV Megaphone.cmd` in the folder the app was packaged
+   to (on the development machine: `%UserProfile%\xiv-megaphone-local`). It starts the
+   speech server inside WSL in a minimised window, then the app. The server is ready
+   after 20–45 s.
+2. In the game: TextToTalk plugin → provider **Megaphone** (or **Websocket**, port
+   57575) → make sure a voice preset exists for that provider (**New preset**).
+3. Talk to an NPC whose dialogue has no voice acting.
+
+By hand: `svc/local-tts/run.sh` for the server, `npm run dev` in `frontend/` for the
+app. Setting up on a new machine: [svc/local-tts/README.md](svc/local-tts/README.md)
+and [docs/development/setup.md](docs/development/setup.md).
+
+## What was checked, and how
+
+| Check | Result |
+|-------|--------|
+| Unit tests | Server: 63 pass (`.venv/bin/python -m unittest discover tests`). App: 105 pass (`npm test`). |
+| Lint | Biome clean. |
+| Real game, NPC dialogue | Lines arrive and are spoken; the user confirmed "all works". |
+| First audio, game running | 40 characters 100–170 ms, 75: 130–170 ms, 155: 180–200 ms, 275: 230–260 ms. |
+| Loudness after the fix | Seven game lines in four voices: −20.8 to −22.1 LUFS (target −21). Before: up to 11 dB apart. |
+| Voices page in the packaged app | Driven through the debugging port: lists 16 + 14 + 27 groups, play starts a line in the chosen voice, test text is kept and can be reset, an upload from the app's own origin is accepted and shown as "Your file / Quick version", removing it restores the stand-in. |
+| Upload on the live server | A clip replaced a stand-in voice and spoke at once; a non-audio file and an unknown voice were refused with a reason. |
+| Party chat through the server | Two simulated party lines were spoken in the expected voices at −21.4 and −21.6 LUFS. |
+| Resource use | See "What it takes while playing" in [docs/backend/local-tts.md](docs/backend/local-tts.md). |
+
+### Not checked
+
+- **By ear**: the one-take change, the levelling and the speaking-rate change were
+  judged by measurement only. Whether the "volume jumps", "pace jumps" and "rushed
+  last sentence" are gone has to be heard.
+- **Speaking rate after the last change**: how closely 0.8×–1.75× is followed was
+  measured before the length-aware conversion was introduced, not after.
+- **Real party chat** from the game (only simulated messages).
+- **The file picker** on the Voices page (upload was exercised through the same
+  server call, not by clicking through the dialog).
+- **Full-quality encoding of an uploaded voice**: it waits for free graphics memory
+  and the game was running the whole time, so that step has never executed.
+- **Frame rate** of the game while a line is generated.
+- **A fresh install** from this repository on another machine.
+- **CPU-only operation.**
+
+## Known problems and limits
+
+### Voices
+
+1. **34 voices are stand-ins.** ElevenLabs voice design refused further requests
+   ("You have made too many requests") after 21 designs on 2026-12-21, and was still
+   refusing 2 h 20 min later. Refused calls were not charged. About 2,700 of 40,000
+   credits were used (77–84 per design).
+2. **No children's voices.** ElevenLabs' safety filter refuses them; this was not
+   worked around. `child_m` and `child_f` borrow the Lalafell recordings.
+3. **Uploaded voices start in a "quick" version** (speaker embedding only), which
+   follows the script less reliably on very short lines. The full version needs
+   4.3 GB of free graphics memory, i.e. the game closed.
+4. **Adding a voice to a pool changes which NPC gets which voice** in that pool,
+   because the choice is a hash of the name over the number of voices.
+5. **A test line from the Voices page can overlap game dialogue**: it uses its own
+   player and is not queued with game lines.
+
+### Speech
+
+6. **Lines over 300 characters are still spoken in several takes**; the parts are
+   levelled alike but may differ a little in tone.
+7. **The first 0.6 s of a line** is played at the voice's usual level; only then can
+   the line's own loudness be taken into account. Very short lines are not levelled
+   individually.
+8. **First audio grows with line length** (about 0.5 ms per character in game),
+   because the model reads the whole text before it speaks. The user called the
+   current delay "more than fine".
+9. **After the very first start** the server measures every voice once (a few
+   minutes). Lines started 300–400 ms later while that ran.
+10. **The first line in a voice after a start** took 550–680 ms.
+11. **Speaking rate is followed less by voices that are fast by nature** (measured
+    earlier: Hyur 1.25× came out as 1.06×).
+12. **Speech accuracy**: 9 % word error rate on a 20-clip check, mostly invented
+    names and numbers.
+13. **After two seconds of silence** the graphics card lowers its clocks and the next
+    line starts about 30 ms later. Accepted, not worked around.
+
+### Server
+
+14. **Any web page open in a browser on the same PC can call the server.** It listens
+    on `127.0.0.1` only, but answers cross-origin requests from every origin
+    (`allow_origins=["*"]`), including the calls that replace or remove voices.
+    Restricting the allowed origins to the app is open.
+15. **The disk cache of spoken lines has no size limit** (`cache/zonos3/`, 0.4 GB
+    after one evening). It is safe to delete.
+16. **Error messages point to `tools/fetch_models.py`, which does not exist.** The
+    model files are downloaded by hand (see `svc/local-tts/README.md`).
+17. **No tests for the HTTP routes** themselves (the test client's dependency is not
+    installed); the logic behind them is tested.
+
+### App and packaging
+
+18. **Electron Forge's packager exits silently under Node 26**, so there is no
+    installer. `scripts/package-win.sh` assembles an unpacked app instead; the
+    launcher it writes contains the WSL distribution name and server path of the
+    machine it ran on.
+19. **TypeScript reports 20 errors** (4 in the renderer project, 16 in the main
+    project). All are inherited from the original app or of the same kinds
+    (missing Node types in shared files, preload typing); the build does not
+    type-check and is not affected.
+20. **No component tests** for the React pages (no DOM test environment is set up).
+
+### Game plugin (TextToTalk)
+
+21. **Without a voice preset for the chosen provider TextToTalk sends nothing**
+    (only cancel and event messages). This looked like "the app does not work".
+22. **Only NPC dialogue is enabled by default.** Party chat needs **Channel
+    Settings → Party** (and **Cross-world Party**). The player's own messages are
+    read too unless "Skip messages from you" is ticked.
+23. **Voice-acted dialogue is skipped** by the plugin's default settings.
+24. **TextToTalk's websocket listens on `[::1]` only**; the app handles this.
+
+### Machine
+
+25. **Memory**: the WSL virtual machine held 6.2 GB of the 16 GB (the server itself
+    needs 2 GB; the rest is Linux file cache that WSL returns slowly). Windows had
+    1.1 GB free with the game running. The fix (`autoMemoryReclaim=gradual` under
+    `[experimental]` in `%UserProfile%\.wslconfig`, then `wsl --shutdown` once) was
+    proposed and not applied.
+26. **The PC shut down once during a long benchmark** earlier in the work (Windows
+    logged Kernel-Power 41). The cause was not found. Test runs were kept short
+    afterwards.
+27. **Graphics memory is nearly full with the game running**: 3.2 GB for the server
+    plus 3.4–4.2 GB for the game on an 8 GB card.
+
+## What to do next
+
+In rough order of value:
+
+1. **Listen** to a few multi-sentence lines and a few different NPCs and confirm the
+   volume and pace problems are gone. If the pace still jumps, the place to look is
+   `_speaking_rate` in `svc/local-tts/megaphone_tts/engines/zonos3.py`; for volume,
+   `Leveller` in `audio.py`.
+2. **Party chat**: tick Party in TextToTalk's Channel Settings and check a real line.
+3. **Finish the 34 voices** once ElevenLabs accepts requests again:
+   - one request first to see whether the limit is lifted (a refusal costs nothing,
+     but may extend the wait; leave hours between attempts);
+   - design each remaining roster entry (`voice_description` and `text` from
+     `voices/roster.json`), in small batches; never repeat a request that produced
+     previews, it is charged again;
+   - record the previews with `tools/fetch_previews.py` (one line per voice on
+     standard input: roster id, expiry, then preview id and signature pairs);
+   - with the game closed and the server stopped, run `tools/encode_voices.py`, then
+     start the server.
+4. **Close the game once with the server running** after uploading a voice, and
+   check that the upload turns from "Quick version" to full quality by itself.
+5. **Give memory back to Windows**: the `.wslconfig` change in problem 25.
+6. **Restrict who may call the server** (problem 14).
+7. **Limit the disk cache** (problem 15) and write `tools/fetch_models.py`
+   (problem 16).
+8. **Shorter first audio for long lines**: feed the text to the model in one pass
+   instead of token by token (`LeanLM.feed`). Only worth doing if the delay starts to
+   matter.
+9. **A proper installer** and a way to start the server without a console window.
+10. **Measure the effect on frame rate** during generation.
+11. **Clean up** unused leftovers on the development machine:
+    `svc/local-tts/models/zonos3/gguf` (1.1 GB) and `svc/local-tts/vendor/zonos3`
+    (0.2 GB), neither of which is used or part of this repository.
+
+## What is not in this repository
+
+| Left out | Why | How to get it |
+|----------|-----|---------------|
+| `svc/local-tts/models/` (7.2 GB) | Too large | Download from Zyphra's ZONOS3-Mini and ZAC-1 pages, see `svc/local-tts/README.md` |
+| `svc/local-tts/.venv/` | Built locally | `pip install -r requirements.txt` |
+| `svc/local-tts/cache/` | Generated | Rebuilt on first start (slower first start) |
+| `svc/local-tts/voices/audio/manifest.json` | Holds the ElevenLabs workspace id and signed preview links | Only needed to re-download previews; the recordings themselves are in the repository |
+| `svc/local-tts/voices/uploads/`, `voices/custom/` | Personal recordings | Uploaded from the Voices page |
+| `frontend/node_modules/`, `frontend/build/`, `frontend/out/` | Installed or built | `npm ci`, `npm run build`, `scripts/package-win.sh` |
+
+The ElevenLabs recordings in `svc/local-tts/voices/audio` (and their encoded form)
+are included, because without them 21 voices would have to be generated and paid for
+again.

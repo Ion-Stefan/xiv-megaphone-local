@@ -1,0 +1,14 @@
+@echo off
+setlocal
+rem XIV Megaphone, local edition.
+rem Starts the speech server inside WSL (unless it is already running), then the app.
+rem The server keeps running in the minimised window; close that window to stop it.
+set "DISTRO=@DISTRO@"
+set "SERVER_DIR=@SERVER_DIR@"
+
+curl.exe -s -m 2 -o NUL http://127.0.0.1:57576/health
+if errorlevel 1 (
+  echo Starting the speech server in WSL ^(%DISTRO%^)...
+  start "XIV Megaphone speech server" /min wsl.exe -d %DISTRO% --cd "%SERVER_DIR%" -- ./run.sh
+)
+start "" "%~dp0app\xiv-megaphone.exe"

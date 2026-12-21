@@ -1,0 +1,514 @@
+{
+  "_comment": "Voice roster for the local FFXIV TTS backend. Each entry is one ElevenLabs voice-design request (voice_description + text). Every request returns three previews, stored as voices/audio/<id>_1.mp3 .. <id>_3.mp3. 'pool' entries use all three previews as variants (an NPC is pinned to one by a stable hash of its name); 'named' entries use preview 'primary' for the listed speakers. 'borrow' reuses another entry's clips when this one has none.",
+  "language": "en",
+  "voices": [
+    {
+      "id": "hyur_m",
+      "kind": "pool",
+      "race": "hyur",
+      "gender": "male",
+      "voice_description": "Adult man in his early thirties with a warm, grounded baritone and a natural southern English accent. Friendly, steady and plainspoken, like a seasoned adventurer greeting a traveller. Medium pace, clear diction, studio-quality close-mic recording with no background noise.",
+      "text": "Well met, traveller. The road to the city is safe enough by day, but I would not linger after dark. Keep your blade close, and may fortune watch over you."
+    },
+    {
+      "id": "hyur_f",
+      "kind": "pool",
+      "race": "hyur",
+      "gender": "female",
+      "voice_description": "Woman in her late twenties with a clear, warm mezzo voice and a light English accent. Capable, kind and quietly confident, like a guild receptionist who has seen every sort of adventurer. Medium pace, natural and conversational, studio-quality recording with no background noise.",
+      "text": "Welcome back! I trust the journey treated you kindly. There is fresh work on the board if you are willing, though I would rest a while first. You look as if you need it."
+    },
+    {
+      "id": "elezen_m",
+      "kind": "pool",
+      "race": "elezen",
+      "gender": "male",
+      "voice_description": "Tall aristocratic man in his forties with a refined upper-class English accent. Cool, measured baritone, precise consonants, faintly haughty yet courteous, like a knight of an ancient noble house. Unhurried pace, studio-quality recording with no background noise.",
+      "text": "You stand upon sacred ground, outsider. Our house has kept this watch for a thousand years, and we do not suffer fools gladly. State your business, and be brief about it."
+    },
+    {
+      "id": "elezen_f",
+      "kind": "pool",
+      "race": "elezen",
+      "gender": "female",
+      "voice_description": "Elegant woman in her thirties with a crisp upper-class English accent and a silvery, poised voice. Composed, graceful and a little reserved, like a noblewoman at court. Measured pace, clean articulation, studio-quality recording with no background noise.",
+      "text": "How good of you to come. The court is all whispers this season, and I confess I tire of it. Walk with me a while, and tell me honestly what you have seen beyond the gates."
+    },
+    {
+      "id": "lalafell_m",
+      "kind": "pool",
+      "race": "lalafell",
+      "gender": "male",
+      "voice_description": "Small-statured adult man with a bright, nimble, high tenor voice and a brisk English accent. Cheerful, shrewd and talkative, like a clever merchant who loves a bargain. Quick lively pace, clearly an adult and not a child, studio-quality recording with no background noise.",
+      "text": "Ah, a customer with a discerning eye! You will not find finer wares this side of the desert, I promise you that. Name your price, friend, and then kindly double it."
+    },
+    {
+      "id": "lalafell_f",
+      "kind": "pool",
+      "race": "lalafell",
+      "gender": "female",
+      "voice_description": "Petite adult woman with a light, sweet, high-pitched voice and a precise English accent. Bright, businesslike and sharper than she first appears, like a diligent guild secretary. Brisk pace, clearly an adult and not a child, studio-quality recording with no background noise.",
+      "text": "Now then, let us see. Your papers are in order, your fee is paid, and you are only a little late. I shall overlook it this once. Do try to be punctual tomorrow."
+    },
+    {
+      "id": "miqote_m",
+      "kind": "pool",
+      "race": "miqo'te",
+      "gender": "male",
+      "voice_description": "Lithe young man in his twenties with a light, agile tenor voice and a soft lilting accent. Playful, confident and quick-witted, like a proud hunter from a forest tribe. Lively pace, relaxed delivery, studio-quality recording with no background noise.",
+      "text": "You track like a newborn cub, you know that? Every bird for a league heard you coming. Stay low, step where I step, and we may yet eat well tonight."
+    },
+    {
+      "id": "miqote_f",
+      "kind": "pool",
+      "race": "miqo'te",
+      "gender": "female",
+      "voice_description": "Spirited young woman in her twenties with a bright, slightly husky mezzo voice and a soft lilting accent. Teasing, warm and self-assured, like a huntress who enjoys a challenge. Lively natural pace, studio-quality recording with no background noise.",
+      "text": "Oh, so you are the one everyone keeps talking about. Somehow I pictured someone taller. No matter. Keep up with me until sundown, and perhaps I will believe the stories."
+    },
+    {
+      "id": "roegadyn_m",
+      "kind": "pool",
+      "race": "roegadyn",
+      "gender": "male",
+      "voice_description": "Giant of a man in his forties with a very deep, booming bass voice and a rough northern English accent. Gruff, hearty and good-humoured, like a veteran sailor and ship's mate. Steady pace, chesty resonance, studio-quality recording with no background noise.",
+      "text": "Hah! You have sea legs after all. I have seen grown men weep in swells half this size. Grab that line and haul, and I will stand you a drink when we make port."
+    },
+    {
+      "id": "roegadyn_f",
+      "kind": "pool",
+      "race": "roegadyn",
+      "gender": "female",
+      "voice_description": "Tall, powerfully built woman in her forties with a deep, rich contralto voice and a firm English accent. Commanding, level-headed and no-nonsense, like a respected ship's captain. Steady deliberate pace, studio-quality recording with no background noise.",
+      "text": "Listen well, for I will not say it twice. On my deck you pull your weight or you swim home. Do your duty, and you will find no fairer captain on these waters."
+    },
+    {
+      "id": "aura_m",
+      "kind": "pool",
+      "race": "au ra",
+      "gender": "male",
+      "voice_description": "Reserved man in his thirties with a low, smooth, calm voice. Soft-spoken, deliberate and quietly formal, like a disciplined swordsman from a distant eastern land. Slow even pace, neutral English accent, studio-quality recording with no background noise.",
+      "text": "You honor us with your visit. Words are cheap upon the steppe, so I will offer few. Sit by our fire, share our bread, and in the morning we shall see what you are made of."
+    },
+    {
+      "id": "aura_f",
+      "kind": "pool",
+      "race": "au ra",
+      "gender": "female",
+      "voice_description": "Young woman with a gentle, soft, serene voice that carries quiet strength. Slightly breathy, graceful and measured, like a composed shrine attendant from a distant eastern land. Calm unhurried pace, neutral English accent, studio-quality recording with no background noise.",
+      "text": "Please, do not trouble yourself on my account. The river teaches patience to those who listen. Rest here a while, and let your worries drift away with the current."
+    },
+    {
+      "id": "viera_m",
+      "kind": "pool",
+      "race": "viera",
+      "gender": "male",
+      "voice_description": "Solitary forest ranger, a man with a low, soft tenor voice and a subtle Nordic accent. Cool, terse and watchful, a man unused to company who chooses each word with care. Slow quiet pace, studio-quality recording with no background noise.",
+      "text": "You are far from any road. Few find this place, and fewer are welcome in it. I mean you no harm. But tread softly here, and take nothing from the wood that you do not need."
+    },
+    {
+      "id": "viera_f",
+      "kind": "pool",
+      "race": "viera",
+      "gender": "female",
+      "voice_description": "Tall, graceful woman with a cool, low alto voice and a subtle Icelandic accent. Dignified, unhurried and faintly aloof, like a warden who has guarded a hidden forest for many decades. Smooth measured pace, studio-quality recording with no background noise.",
+      "text": "The wood remembers every footstep, stranger. It has listened to yours since the dawn. Speak plainly, tell me why you have come, and it may yet let you leave in peace."
+    },
+    {
+      "id": "hrothgar_m",
+      "kind": "pool",
+      "race": "hrothgar",
+      "gender": "male",
+      "voice_description": "Hulking, lion-like warrior with a very deep, gravelly, rumbling voice and a slight Slavic accent. Warm-hearted and loyal beneath a fearsome growl, like an old soldier. Slow weighty pace, chesty resonance, studio-quality recording with no background noise.",
+      "text": "Do not let the fangs frighten you, little one. I have guarded this pass for twenty winters and never once bitten a guest. Come, warm yourself. There is stew enough for two."
+    },
+    {
+      "id": "hrothgar_f",
+      "kind": "pool",
+      "race": "hrothgar",
+      "gender": "female",
+      "voice_description": "Strong, lioness-like woman with a husky, low voice and a gentle growl beneath it, with a slight Slavic accent. Proud, direct and protective, like the leader of a mercenary band. Steady confident pace, studio-quality recording with no background noise.",
+      "text": "My company does not take coin from cowards, and we do not abandon our own. If you march with us, you march to the end. Decide now, for we leave before the sun is up."
+    },
+    {
+      "id": "child_m",
+      "kind": "pool",
+      "archetype": "child",
+      "gender": "male",
+      "voice_description": "Young boy of about ten with a bright, eager, high voice and an English accent. Curious, excitable and a bit cheeky, like a village lad who dreams of being an adventurer. Quick bouncy pace, studio-quality recording with no background noise.",
+      "text": "Are you a real adventurer? With a real sword and everything? My mum says I am too small to fight monsters, but I have been practising with a stick every single day!",
+      "borrow": "lalafell_m",
+      "note": "ElevenLabs voice design refuses children's voices, so no clips are generated for this entry; it borrows the small-statured adult voices instead. Drop your own clips in voices/audio/child_m_1.wav .. _3.wav to replace them."
+    },
+    {
+      "id": "child_f",
+      "kind": "pool",
+      "archetype": "child",
+      "gender": "female",
+      "voice_description": "Young girl of about ten with a sweet, clear, high voice and an English accent. Earnest, cheerful and inquisitive, like a village girl helping at her family's stall. Light quick pace, studio-quality recording with no background noise.",
+      "text": "Excuse me, have you seen a little brown cat? She ran off this morning and I have looked simply everywhere. If you find her, I will give you my very best ribbon!",
+      "borrow": "lalafell_f",
+      "note": "ElevenLabs voice design refuses children's voices, so no clips are generated for this entry; it borrows the small-statured adult voices instead. Drop your own clips in voices/audio/child_f_1.wav .. _3.wav to replace them."
+    },
+    {
+      "id": "elder_m",
+      "kind": "pool",
+      "archetype": "elder",
+      "gender": "male",
+      "voice_description": "Old man in his late seventies with a weathered, slightly creaky, kindly voice and an English accent. A wise sage, patient and gently amused, who has seen a great deal. Slow thoughtful pace with small pauses, studio-quality recording with no background noise.",
+      "text": "Ah, sit, sit. These old bones do not rise for anyone these days. I remember when this town was but three huts and a well. Would you like to hear how it truly began?"
+    },
+    {
+      "id": "elder_f",
+      "kind": "pool",
+      "archetype": "elder",
+      "gender": "female",
+      "voice_description": "Old woman in her seventies with a warm, slightly quavering voice and an English accent. A sharp-minded village elder, grandmotherly yet not to be trifled with. Slow deliberate pace, studio-quality recording with no background noise.",
+      "text": "Do not stand there gawping, child, come in out of the cold. I have buried three husbands and outlived a war. A little snow will hardly be the end of me. Now, tea?"
+    },
+    {
+      "id": "moogle",
+      "kind": "pool",
+      "archetype": "moogle",
+      "voice_description": "Tiny, fluffy fantasy creature with a squeaky, very high-pitched, cute cartoon voice. Bouncy, cheerful and a little bit mischievous, speaking in excited bursts. Fast playful pace, clear diction, studio-quality recording with no background noise.",
+      "text": "Kupo! A letter for you, straight from the mail bag! I flew the whole way without stopping once, so you had better read it. Oh, and do not forget to write back, kupo!"
+    },
+    {
+      "id": "beastman",
+      "kind": "pool",
+      "archetype": "beastman",
+      "voice_description": "Hulking reptilian beast-warrior with a harsh, guttural, growling voice and a hissing edge. Menacing, proud and slow to speak, with rough clipped phrasing. Low heavy pace, natural unprocessed voice, studio-quality recording with no background noise.",
+      "text": "Soft-skinned one walks into our lands and does not kneel. Brave, or foolish. The flame burns all the same. Speak quickly, before my patience turns to ash."
+    },
+    {
+      "id": "sprite",
+      "kind": "pool",
+      "archetype": "sprite",
+      "voice_description": "Tiny mischievous fairy with an airy, sing-song, high voice. Playful, teasing and imperious by turns, delighting in tricks on mortals. Light dancing pace with a musical lilt, natural unprocessed voice, studio-quality recording with no background noise.",
+      "text": "Ooh, a mortal! How delightful, how dreadfully dull you all are. Shall we play a game? If you win, I shall let you pass. If you lose, I shall turn you into a lovely leafy bush!"
+    },
+    {
+      "id": "goblin",
+      "kind": "pool",
+      "archetype": "goblin",
+      "voice_description": "Small masked tinkerer creature with a nasal, raspy, quirky voice that sounds slightly muffled. Eccentric, greedy and excitable, speaking in an odd bouncing rhythm. Brisk pace, natural unprocessed voice, studio-quality recording with no background noise.",
+      "text": "Pshhh, uplander wants shiny things, yes? Good things, clever things, things that go boom! Trade is trade and coin is coin. Show the gil first, then we talk long and happy."
+    },
+    {
+      "id": "dragon",
+      "kind": "pool",
+      "archetype": "dragon",
+      "voice_description": "Ancient, colossal being with an enormously deep, resonant, slow bass voice. Godlike gravity and patience, every word carrying the weight of ages, neither kind nor cruel. Very slow solemn pace, natural unprocessed voice with no reverb or effects, studio-quality recording.",
+      "text": "A thousand years have I slumbered, and still thy kind hath learned nothing. Thou comest seeking power, as all mortals do. Speak, then, and let me weigh the worth of thy soul."
+    },
+    {
+      "id": "construct",
+      "kind": "pool",
+      "archetype": "construct",
+      "voice_description": "Artificial machine intelligence with a flat, even, synthetic-sounding monotone voice. Precise, emotionless and clinical, announcing facts without inflection. Steady mechanical pace, perfectly regular rhythm, clean studio-quality recording with no background noise.",
+      "text": "Unidentified organic lifeform detected. Access to this facility is restricted to authorized personnel. Please present valid credentials within ten seconds, or defensive measures will be initiated."
+    },
+    {
+      "id": "imperial",
+      "kind": "pool",
+      "archetype": "imperial",
+      "speakers": [
+        "gaius",
+        "gaius van baelsar",
+        "varis"
+      ],
+      "voice_description": "Imperial military officer, a man in his fifties with a cold, hard, clipped upper-class English accent. Authoritative, disciplined and contemptuous, accustomed to instant obedience. Firm controlled pace, deep steely tone, studio-quality recording with no background noise.",
+      "text": "Order is not given, savage. It is imposed. The Empire brings law to the lawless and purpose to the weak. Lay down your arms, and you may yet live to see what true strength can build."
+    },
+    {
+      "id": "villain",
+      "kind": "pool",
+      "archetype": "villain",
+      "speakers": [
+        "lahabrea",
+        "elidibus",
+        "nabriales",
+        "igeyorhm"
+      ],
+      "voice_description": "Sinister robed sorcerer with a silky, low, theatrical voice and a refined English accent. Smug, patient and quietly menacing, savouring every word as if sharing a private joke. Slow deliberate pace, studio-quality recording with no background noise.",
+      "text": "How quaint. You truly believe that you have won. Every step you have taken was one I laid before you, hero. Sleep soundly tonight. The dark has all the time in the world."
+    },
+    {
+      "id": "pirate",
+      "kind": "pool",
+      "archetype": "pirate",
+      "voice_description": "Weather-beaten sailor in his forties with a rough, raspy voice and a broad West Country English accent. Rowdy, cunning and good-humoured, like a pirate deckhand in a harbour tavern. Loose swaggering pace, studio-quality recording with no background noise.",
+      "text": "Arr, look what the tide dragged in. If it is passage you want, it will cost you, and if it is trouble, well, we have plenty of that for free. So which will it be, landlubber?"
+    },
+    {
+      "id": "narrator",
+      "kind": "pool",
+      "archetype": "narrator",
+      "voice_description": "Storyteller with a neutral, clear, warm mid-range voice and a gentle English accent. Calm, engaging and evenly paced, like the narrator of a fantasy audiobook. Medium pace, excellent diction, studio-quality recording with no background noise.",
+      "text": "And so the long night ended, and the realm woke to a quiet dawn. Yet far beyond the mountains, something old had begun to stir. This is the tale of what came after."
+    },
+    {
+      "id": "alphinaud",
+      "kind": "named",
+      "speakers": [
+        "alphinaud"
+      ],
+      "voice_description": "Young man in his early twenties with a light, clear tenor voice and a refined upper-class English accent. Earnest, articulate and diplomatic, a scholar-diplomat who speaks with great polish and care. Measured thoughtful pace, studio-quality recording with no background noise.",
+      "text": "I must apologize, my friend. I allowed pride to cloud my judgment, and others paid the price for it. It will not happen again. Shall we consider how best to proceed?"
+    },
+    {
+      "id": "alisaie",
+      "kind": "named",
+      "speakers": [
+        "alisaie"
+      ],
+      "voice_description": "Young woman in her early twenties with a bright, sharp voice and a refined upper-class English accent. Fiery, blunt and quick-witted, with a sardonic edge and fierce loyalty underneath. Brisk confident pace, studio-quality recording with no background noise.",
+      "text": "Honestly, must you always charge in without a word? I was worried sick. Not that I doubted you, mind. Next time, at least have the decency to bring me along."
+    },
+    {
+      "id": "yshtola",
+      "kind": "named",
+      "speakers": [
+        "y'shtola",
+        "yshtola",
+        "master matoya"
+      ],
+      "voice_description": "Woman in her thirties with a cool, velvety alto voice and a cultured English accent. A composed, fiercely intelligent sorceress with a dry wit and little patience for foolishness. Smooth unhurried pace, studio-quality recording with no background noise.",
+      "text": "You need not look so worried. I am quite capable of looking after myself, as you well know. Now, shall we press on, or do you intend to fret over me all day?"
+    },
+    {
+      "id": "thancred",
+      "kind": "named",
+      "speakers": [
+        "thancred"
+      ],
+      "voice_description": "Man in his early thirties with a smooth, light baritone voice and an easy English accent. A roguish, charming former spy, wry and world-weary but dependable. Relaxed conversational pace, studio-quality recording with no background noise.",
+      "text": "Well, that could have gone worse. Not much worse, I grant you, but worse. Give me a moment to catch my breath, and I will see if I can find us a quieter way in."
+    },
+    {
+      "id": "urianger",
+      "kind": "named",
+      "speakers": [
+        "urianger"
+      ],
+      "voice_description": "Tall scholarly man with a deep, sonorous baritone voice and a formal English accent. Solemn, gentle and poetic, he speaks slowly in archaic, old-fashioned phrasing like a learned prophet. Slow grave pace, studio-quality recording with no background noise.",
+      "text": "Pray forgive mine intrusion. The stars have long whispered of this hour, yet I had hoped they spake in error. Come, let us speak plainly, for the time of riddles is past."
+    },
+    {
+      "id": "graha",
+      "kind": "named",
+      "speakers": [
+        "g'raha tia",
+        "g'raha",
+        "graha tia",
+        "crystal exarch",
+        "the crystal exarch"
+      ],
+      "voice_description": "Young man in his twenties with a bright, warm tenor voice and a clear English accent. An eager, earnest scholar, full of wonder and heartfelt sincerity, with a boyish excitement he cannot quite hide. Lively pace, studio-quality recording with no background noise.",
+      "text": "You cannot imagine how long I have waited for this. To stand at your side, to see new lands with my own eyes! Forgive me, I am rambling. Where shall we go first?"
+    },
+    {
+      "id": "estinien",
+      "kind": "named",
+      "speakers": [
+        "estinien"
+      ],
+      "voice_description": "Man in his thirties with a low, dry, gruff baritone voice and a plain English accent. A terse, sardonic lone warrior who dislikes small talk and says little. Slow flat pace with a faintly impatient edge, studio-quality recording with no background noise.",
+      "text": "Hmph. I am no good at speeches, so I will keep this short. You fight well. Better than most. If there is killing to be done, point me at it and stand aside."
+    },
+    {
+      "id": "tataru",
+      "kind": "named",
+      "speakers": [
+        "tataru"
+      ],
+      "voice_description": "Petite adult woman with a bubbly, very high, sweet voice and an English accent. Cheerful, industrious and endlessly enthusiastic, with a shrewd head for coin. Quick bright pace, clearly an adult and not a child, studio-quality recording with no background noise.",
+      "text": "There you are! I have been keeping the ledgers ever so carefully, and you will be pleased to know we are almost not in debt. Almost! Now, who would like some tea?"
+    },
+    {
+      "id": "krile",
+      "kind": "named",
+      "speakers": [
+        "krile"
+      ],
+      "voice_description": "Petite adult woman with a soft, gentle, fairly high voice and an English accent. Wise, calm and kind, with a playful hint of mischief behind her composure. Unhurried warm pace, clearly an adult and not a child, studio-quality recording with no background noise.",
+      "text": "Do not be so hard on yourself. You did all that anyone could have done, and rather more besides. Come, sit with me a moment. The world will keep until you have rested."
+    },
+    {
+      "id": "emet_selch",
+      "kind": "named",
+      "speakers": [
+        "emet-selch",
+        "emet selch",
+        "solus",
+        "hades"
+      ],
+      "voice_description": "Ancient, world-weary aristocrat, a man with a silky, languid drawl and a theatrical English accent. Sardonic, bored and melodramatic, sighing through his words as if everything is beneath him. Slow lazy pace with dramatic flourishes, studio-quality recording with no background noise.",
+      "text": "Oh, very well. If you insist upon gawking, I suppose I can spare a moment. Do try to keep up, though. I so loathe having to explain myself twice to the terminally slow."
+    },
+    {
+      "id": "wuk_lamat",
+      "kind": "named",
+      "speakers": [
+        "wuk lamat"
+      ],
+      "voice_description": "Young woman in her twenties with a bright, warm, energetic voice and a light Latin American accent. Boisterous, big-hearted and brimming with confidence, a little brash but deeply sincere. Lively upbeat pace, studio-quality recording with no background noise.",
+      "text": "Ha! I knew you would come. Together there is nothing in this whole land we cannot do. Now come on, I want you to try the food here. You are going to love it, I promise!"
+    },
+    {
+      "id": "cid",
+      "kind": "named",
+      "speakers": [
+        "cid",
+        "cid garlond"
+      ],
+      "voice_description": "Man in his late thirties with a hearty, warm, slightly gruff baritone voice and a plain English accent. A practical master engineer, friendly, dependable and good-humoured. Steady conversational pace, studio-quality recording with no background noise.",
+      "text": "She is not much to look at, I will grant you, but this old girl will get us there in one piece. Probably. Strap yourself in, hold on to something, and leave the flying to me."
+    },
+    {
+      "id": "aymeric",
+      "kind": "named",
+      "speakers": [
+        "aymeric",
+        "ser aymeric"
+      ],
+      "voice_description": "Nobleman in his early thirties with a warm, smooth baritone voice and a refined English accent. A gentle but resolute knight commander, gracious, sincere and quietly inspiring. Calm even pace, studio-quality recording with no background noise.",
+      "text": "You have my deepest thanks, my friend. Our nation owes you a debt it can never repay. Should you ever tire of the road, know that there is always a place for you at my table."
+    },
+    {
+      "id": "haurchefant",
+      "kind": "named",
+      "speakers": [
+        "haurchefant"
+      ],
+      "voice_description": "Knight in his late twenties with a bright, exuberant, warm voice and a refined English accent. Jovial, generous and wildly enthusiastic about his friends, he speaks with open-hearted delight. Energetic pace, studio-quality recording with no background noise.",
+      "text": "Ah, my dear friend, how splendid to see you! You must be frozen through. Come, come, sit by the fire and tell me everything. I want to hear every glorious detail!"
+    },
+    {
+      "id": "zenos",
+      "kind": "named",
+      "speakers": [
+        "zenos",
+        "zenos yae galvus"
+      ],
+      "voice_description": "Imposing prince with a deep, cold, languid voice and an upper-class English accent. Bored by everything except battle, he speaks softly and slowly with detached, hungry menace. Very slow smooth pace, studio-quality recording with no background noise.",
+      "text": "At last. I have waited so very long for this moment, my friend. The whole world is dull and grey, save for you. Come, then. Entertain me. Make me feel alive once more."
+    },
+    {
+      "id": "venat",
+      "kind": "named",
+      "speakers": [
+        "venat",
+        "hydaelyn"
+      ],
+      "voice_description": "Woman in her forties with a serene, warm, radiant voice and a gentle English accent. Motherly yet immensely strong, she speaks with calm conviction and deep compassion. Slow steady pace, studio-quality recording with no background noise.",
+      "text": "You have walked so very far, and suffered much along the way. Yet tell me, has your journey been good? Has it been worthwhile? Hold fast to that answer, and walk on."
+    },
+    {
+      "id": "ryne",
+      "kind": "named",
+      "speakers": [
+        "ryne",
+        "minfilia"
+      ],
+      "voice_description": "Young woman of about twenty with a soft, gentle, clear voice and an English accent. Shy and polite but quietly determined, finding her courage a little more with each sentence. Careful measured pace, studio-quality recording with no background noise.",
+      "text": "I was so frightened before. I thought I could never be of any use to anyone. But I want to try. Please, let me come with you. I promise that I will not slow you down."
+    },
+    {
+      "id": "lyse",
+      "kind": "named",
+      "speakers": [
+        "lyse",
+        "yda"
+      ],
+      "voice_description": "Young woman in her early twenties with a bright, energetic, friendly voice and a casual English accent. Earnest, brash and optimistic, she speaks before she thinks and means every word. Quick upbeat pace, studio-quality recording with no background noise.",
+      "text": "Right, that settles it! We go in through the front, punch whoever is in charge, and sort the rest out afterwards. What? It is a perfectly good plan. It has always worked before!"
+    },
+    {
+      "id": "raubahn",
+      "kind": "named",
+      "speakers": [
+        "raubahn"
+      ],
+      "voice_description": "Towering general in his late forties with a very deep, gravelly, commanding voice and a firm English accent. An honourable veteran gladiator, stern, loyal and fiercely protective. Slow powerful pace, studio-quality recording with no background noise.",
+      "text": "I have bled for this city more times than I can count, and I would do so again without a second thought. Stand with me, and I swear on my blade that you shall not stand alone."
+    },
+    {
+      "id": "nanamo",
+      "kind": "named",
+      "speakers": [
+        "nanamo",
+        "nanamo ul namo"
+      ],
+      "voice_description": "Petite adult woman, a young queen, with a small, high, delicate voice and a formal upper-class English accent. Regal, dignified and earnest, she carries heavy responsibility with grace. Measured stately pace, clearly an adult and not a child, studio-quality recording with no background noise.",
+      "text": "We are most grateful for your service to the crown. Too long have Our people suffered while their rulers quarrelled. Pray, lend Us your counsel, for We would see this wrong set right."
+    },
+    {
+      "id": "merlwyb",
+      "kind": "named",
+      "speakers": [
+        "merlwyb"
+      ],
+      "voice_description": "Formidable admiral, a tall woman in her forties with a low, steely, commanding voice and a hard-edged English accent. Blunt, fearless and utterly in control, a former pirate who rules a fleet. Firm deliberate pace, studio-quality recording with no background noise.",
+      "text": "I did not unite a nation of pirates by asking nicely. You will have your ships and your cannon. In return, I expect results. Fail me, and the sea will be the least of your worries."
+    },
+    {
+      "id": "kan_e_senna",
+      "kind": "named",
+      "speakers": [
+        "kan-e-senna",
+        "kan e senna"
+      ],
+      "voice_description": "Young woman with a soft, serene, ethereal voice and a gentle English accent. A compassionate forest priestess, soothing and sincere, who speaks as if calming a frightened animal. Slow tranquil pace, studio-quality recording with no background noise.",
+      "text": "Be at ease. The forest has watched over you since first you set foot beneath its boughs. Walk gently, give thanks for what you take, and its blessing shall ever go with you."
+    },
+    {
+      "id": "hien",
+      "kind": "named",
+      "speakers": [
+        "hien",
+        "lord hien"
+      ],
+      "voice_description": "Young lord in his late twenties with a warm, hearty, confident baritone voice and a clear English accent. Cheerful, bold and good-natured, he laughs easily and leads from the front. Brisk open pace, studio-quality recording with no background noise.",
+      "text": "Ha ha! Well fought, my friend, well fought indeed! I have not had such sport in years. Come, let us share a drink and a meal, and you can tell me of your homeland."
+    },
+    {
+      "id": "yugiri",
+      "kind": "named",
+      "speakers": [
+        "yugiri"
+      ],
+      "voice_description": "Woman in her twenties with a quiet, soft, composed voice and a formal, careful English accent. A dutiful and humble shinobi, reserved and precise, who speaks with great courtesy. Slow restrained pace, studio-quality recording with no background noise.",
+      "text": "Forgive my arriving unannounced. I bring word from my lord, and it could not wait until morning. If it please you, I would ask that you hear me out before you give your answer."
+    },
+    {
+      "id": "hildibrand",
+      "kind": "named",
+      "speakers": [
+        "hildibrand",
+        "inspector hildibrand"
+      ],
+      "voice_description": "Pompous gentleman detective with a plummy, bombastic, booming voice and an exaggerated upper-class English accent. Supremely overconfident, theatrical and comically self-important. Grand declamatory pace, studio-quality recording with no background noise.",
+      "text": "Fear not, good citizens, for I have arrived! No mystery is too mysterious, no culprit too cunning for a gentleman of my singular talents. Now then, which of you is the corpse?"
+    },
+    {
+      "id": "hythlodaeus",
+      "kind": "named",
+      "speakers": [
+        "hythlodaeus"
+      ],
+      "voice_description": "Man in his thirties with a soft, gentle, amused tenor voice and a refined English accent. Easygoing, perceptive and playfully teasing, he always sounds as if he knows a pleasant secret. Relaxed lilting pace, studio-quality recording with no background noise.",
+      "text": "My, my, what a curious soul you have. No, do not trouble yourself, I shall not tell a living soul. I simply could not resist coming to see it for myself. Call it a small indulgence."
+    },
+    {
+      "id": "fandaniel",
+      "kind": "named",
+      "speakers": [
+        "fandaniel",
+        "amon"
+      ],
+      "voice_description": "Flamboyant madman with a high, gleeful, mocking voice and a theatrical English accent. Manic, sarcastic and giddy with delight at chaos, swinging between singsong and sneer. Fast erratic pace, studio-quality recording with no background noise.",
+      "text": "Oh, do not look at me like that! It is going to be glorious, I promise. Fire, screaming, the end of everything. Honestly, you people have absolutely no sense of occasion!"
+    }
+  ]
+}
