@@ -39,6 +39,40 @@ def sine(freq: float, seconds: float, level: float = 1.0, sr: int = SR) -> np.nd
     return (level * np.sin(2 * np.pi * freq * t)).astype(np.float32)
 
 
+class CutAtPause(unittest.TestCase):
+    """A long recording is shortened where the speaker pauses."""
+
+    SR = 16000
+
+    def speech(self, *parts: tuple[str, float]) -> np.ndarray:
+        rng = np.random.default_rng(3)
+        out = [rng.standard_normal(int(sec * self.SR)).astype(np.float32) * (0.3 if kind == "talk" else 0.0005)
+               for kind, sec in parts]
+        return np.concatenate(out)
+
+    def test_a_short_recording_is_left_alone(self):
+        pcm = self.speech(("talk", 2.0))
+        self.assertIs(audio.cut_at_pause(pcm, self.SR, 5.0), pcm)
+
+    def test_the_cut_falls_in_the_last_pause_before_the_limit(self):
+        pcm = self.speech(("talk", 3.0), ("pause", 0.4), ("talk", 3.0), ("pause", 0.4), ("talk", 5.0))
+        out = audio.cut_at_pause(pcm, self.SR, 8.0)
+        self.assertAlmostEqual(len(out) / self.SR, 6.6, delta=0.15)      # middle of the second pause
+        self.assertLess(np.abs(out[-int(0.05 * self.SR):]).max(), 0.01)  # ends in silence
+
+    def test_a_brief_gap_inside_a_word_is_not_taken_for_a_pause(self):
+        pcm = self.speech(("talk", 5.0), ("pause", 0.4), ("talk", 1.5), ("pause", 0.04), ("talk", 4.0))
+        out = audio.cut_at_pause(pcm, self.SR, 8.0)
+        self.assertAlmostEqual(len(out) / self.SR, 5.2, delta=0.15)
+
+    def test_without_any_pause_the_quietest_moment_is_used(self):
+        pcm = self.speech(("talk", 12.0))
+        pcm[int(6.0 * self.SR):int(6.1 * self.SR)] *= 0.2
+        out = audio.cut_at_pause(pcm, self.SR, 8.0)
+        self.assertAlmostEqual(len(out) / self.SR, 6.05, delta=0.1)
+        self.assertLessEqual(len(out), 8 * self.SR)
+
+
 class Loudness(unittest.TestCase):
     def test_matches_the_standard_reference_tone(self):
         # ITU-R BS.1770: a full-scale 997 Hz sine in one channel reads -3.01 LKFS

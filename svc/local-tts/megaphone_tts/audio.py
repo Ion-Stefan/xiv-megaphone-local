@@ -46,6 +46,43 @@ def trim(pcm: np.ndarray, sr: int, *, lead: bool = True, tail: bool = True,
     return pcm[a:b] if b > a else pcm
 
 
+def cut_at_pause(pcm: np.ndarray, sr: int, max_seconds: float, *, look_back: float = 0.45,
+                 min_pause: float = 0.15) -> np.ndarray:
+    """Shortens a recording to ``max_seconds`` at most, cutting in a pause, not in a word.
+
+    The last pause in the final ``look_back`` share of the allowed length is used;
+    if the speaker never pauses there, the quietest moment is.
+    """
+    limit = int(max_seconds * sr)
+    if len(pcm) <= limit:
+        return pcm
+    hop = max(1, int(0.01 * sr))
+    first = int(limit * (1.0 - look_back)) // hop
+    count = limit // hop - first
+    if count < 2:
+        return pcm[:limit]
+    frames = pcm[first * hop:(first + count) * hop].reshape(count, hop).astype(np.float64)
+    level = np.sqrt((frames * frames).mean(axis=1))
+    loud = float(np.sqrt(np.mean(np.square(pcm[:limit], dtype=np.float64)))) or 1.0
+    quiet = level < loud * 10 ** (-30 / 20)
+    need = max(1, int(min_pause * sr / hop))
+    cut = None
+    run_end = None
+    for i in range(count - 1, -1, -1):          # latest pause first
+        if quiet[i]:
+            run_end = i if run_end is None else run_end
+            if run_end - i + 1 >= need and (i == 0 or not quiet[i - 1]):
+                cut = (i + run_end + 1) // 2
+                break
+        else:
+            run_end = None
+    if cut is None:
+        width = min(count, 5)
+        smooth = np.convolve(level, np.ones(width) / width, mode="valid")
+        cut = int(smooth.argmin()) + width // 2
+    return fade(pcm[:(first + cut) * hop], sr, fade_in=0.0)
+
+
 def fade(pcm: np.ndarray, sr: int, *, fade_in: float = 0.003, fade_out: float = 0.006) -> np.ndarray:
     pcm = pcm.copy()
     n_in, n_out = min(len(pcm), int(fade_in * sr)), min(len(pcm), int(fade_out * sr))

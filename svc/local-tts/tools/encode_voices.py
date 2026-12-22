@@ -43,7 +43,7 @@ def load_clip(path: Path, sr: int, max_seconds: float) -> np.ndarray:
     if file_sr != sr:
         mono = AF.resample(mono, file_sr, sr)
     clip = A.trim(mono.numpy(), sr, lead=True, tail=True)
-    clip = clip[: int(max_seconds * sr)]
+    clip = A.cut_at_pause(clip, sr, max_seconds)     # a clip that stops mid-word is a poor prompt
     peak = float(np.abs(clip).max()) if len(clip) else 0.0
     return clip * (0.9 / peak) if peak > 0 else clip
 
@@ -53,7 +53,8 @@ def main() -> int:
     ap.add_argument("--voices", default=str(settings.voices_dir))
     ap.add_argument("--models", default=str(settings.models_dir))
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
-    ap.add_argument("--max-seconds", type=float, default=20.0)
+    ap.add_argument("--max-seconds", type=float, default=16.0,
+                    help="longer recordings are cut at a pause before this point")
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--half", action="store_true",
                     help="half precision: 2.7 GB instead of 5.3 GB of GPU memory, slightly different frames")

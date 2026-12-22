@@ -20,8 +20,10 @@ recent, `cache/zonos3-prefix` on disk for all), so a line starts from the text.
 ## Voices
 
 `voices/roster.json` lists every voice with the description and sample line that were
-given to ElevenLabs voice design. Each design returns three previews; all three are
-kept as variants (`<id>_1..3.mp3`).
+given to ElevenLabs voice design. Each design returns three previews; type voices
+keep all three as variants (`<id>_1..3.mp3`), named characters keep one
+(`<id>_1.mp3`). All 55 entries that do not borrow have recordings. A recording
+longer than 16 s is cut at a pause when it is encoded.
 
 - **pool** voices: one per playable race and gender, plus elders and creature types.
   An NPC is pinned to one variant by a hash of its name, so the same NPC always
@@ -59,8 +61,9 @@ sound, the first 30 s are used). It is trimmed, levelled and stored as
   recording itself, as codec frames. Those come from the codec's encoder, which needs
   about 2.7 GB of graphics memory in half precision and so does not fit beside the
   game. The server runs `tools/encode_voices.py --half` for the waiting uploads by
-  itself once 4.3 GB are free (in practice: when the game is closed), then prepares
-  the voice afresh. `GET /voices` reports this under `uploads`
+  itself once 4.3 GB are free, then prepares the voice afresh. On an 8 GB card that
+  does not happen even with the game closed (3.5 GB were free); there, stop the
+  server and run the tool by hand. `GET /voices` reports this under `uploads`
   (`waiting`, `state`: `idle` / `waiting` / `encoding`, `note`).
 
 `DELETE /voices/{id}/clip` removes the recording; the voice is what it was before.
@@ -183,8 +186,9 @@ Not measured: the effect on the game's frame rate while a line is generated.
 | Tool | Purpose |
 |------|---------|
 | `tools/bench_http.py` | Time to first audio and speed over HTTP |
+| `tools/voice_worksheet.py <page.html>` | A page listing every roster voice without a recording, with its description and line to copy, for making the voices by hand |
 | `tools/short_lines.py` | Checks that very short lines end where their text ends |
 | `tools/verify_audio.py` | Transcribes generated speech and compares voices with their reference clips |
-| `tools/encode_voices.py` | Encodes reference clips into codec frames |
+| `tools/encode_voices.py` | Encodes reference clips into codec frames (`--half` on an 8 GB card; `--max-seconds`, 16 by default, cuts longer recordings at a pause) |
 | `tools/fetch_previews.py` | Downloads ElevenLabs voice-design previews listed in the manifest |
 | `tools/check_lm.py` | Compares the lean language-model runtime with the reference implementation |
