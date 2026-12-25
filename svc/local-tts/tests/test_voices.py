@@ -11,6 +11,7 @@ ROSTER = {
         {"id": "hyur_f", "kind": "pool", "race": "Hyur", "gender": "female", "text": "t"},
         {"id": "lalafell_m", "kind": "pool", "race": "Lalafell", "gender": "male", "text": "t"},
         {"id": "child_m", "kind": "pool", "archetype": "child", "gender": "male", "borrow": "lalafell_m", "text": "t"},
+        {"id": "elder_m", "kind": "pool", "archetype": "elder", "gender": "male", "text": "t"},
         {"id": "thancred", "kind": "named", "speakers": ["thancred"], "text": "t"},
         {"id": "dragon", "kind": "pool", "archetype": "dragon", "text": "t"},
         {"id": "narrator", "kind": "pool", "archetype": "narrator", "text": "t"},
@@ -23,7 +24,7 @@ RULES = {
     "name_patterns": [{"pattern": "dragon", "voice": "dragon"}],
     "model_chara": {"1234": "dragon"},
 }
-CLIPS = ["hyur_m_1", "hyur_m_2", "hyur_m_3", "hyur_f_1", "lalafell_m_1", "thancred_1", "dragon_1", "narrator_1"]
+CLIPS = ["hyur_m_1", "hyur_m_2", "hyur_m_3", "hyur_f_1", "lalafell_m_1", "elder_m_1", "thancred_1", "dragon_1", "narrator_1"]
 
 
 class Resolve(unittest.TestCase):
@@ -80,6 +81,19 @@ class Resolve(unittest.TestCase):
         r = self.voice(speaker="Urchin", race="Hyur", gender="Male", body_type="Child")
         self.assertEqual(r.voice.group, "child_m")
         self.assertEqual(r.voice.path.name, "lalafell_m_1.mp3")
+
+    def test_what_the_game_calls_a_child_or_teenager_is_understood(self):
+        # TextToTalk says "Youth" for the game's child body; the app sends it in lower case.
+        for body in ("Youth", "youth", "Child"):
+            r = self.voice(speaker="Honoroit", race="Elezen", gender="Male", body_type=body)
+            self.assertEqual((r.voice.group, r.reason), ("child_m", "body:child"), body)
+
+    def test_the_old_get_the_elder_voices_and_adults_their_race(self):
+        for body in ("Elder", "elder", "Elderly"):
+            r = self.voice(speaker="Old Man", race="Hyur", gender="Male", body_type=body)
+            self.assertEqual((r.voice.group, r.reason), ("elder_m", "body:elder"), body)
+        r = self.voice(speaker="Guard", race="Hyur", gender="Male", body_type="Adult")
+        self.assertEqual(r.voice.group, "hyur_m")
 
     def test_unknown_race_falls_back_to_gender_then_default(self):
         self.assertEqual(self.voice(speaker="Stranger", race="Unknown", gender="Female").voice.group, "hyur_f")

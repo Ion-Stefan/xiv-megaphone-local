@@ -1,5 +1,5 @@
 {
-  "_comment": "Voice roster for the local FFXIV TTS backend. Each entry is one ElevenLabs voice-design request (voice_description + text). Every request returns three previews, stored as voices/audio/<id>_1.mp3 .. <id>_3.mp3. 'pool' entries use all three previews as variants (an NPC is pinned to one by a stable hash of its name); 'named' entries use preview 'primary' for the listed speakers. 'borrow' reuses another entry's clips when this one has none.",
+  "_comment": "Voice roster for the local FFXIV TTS backend. Each entry is one ElevenLabs voice-design request (voice_description + text). Every request returns three previews, stored as voices/audio/<id>_1.mp3 .. <id>_3.mp3. 'pool' entries use all three previews as variants (an NPC is pinned to one by a stable hash of its name); 'named' entries use preview 'primary' for the listed speakers. 'borrow' reuses another entry's clips when this one has none. 'made_from' has tools/derive_voices.py make this entry's clips out of other recordings (see the children's voices).",
   "language": "en",
   "voices": [
     {
@@ -137,8 +137,21 @@
       "gender": "male",
       "voice_description": "Young boy of about ten with a bright, eager, high voice and an English accent. Curious, excitable and a bit cheeky, like a village lad who dreams of being an adventurer. Quick bouncy pace, studio-quality recording with no background noise.",
       "text": "Are you a real adventurer? With a real sword and everything? My mum says I am too small to fight monsters, but I have been practising with a stick every single day!",
-      "borrow": "lalafell_m",
-      "note": "ElevenLabs voice design refuses children's voices, so no clips are generated for this entry; it borrows the small-statured adult voices instead. Drop your own clips in voices/audio/child_m_1.wav .. _3.wav to replace them."
+      "note": "ElevenLabs voice design refuses children's voices, so these are made on this computer by tools/derive_voices.py: each recording in 'made_from' with its pitch and resonances raised by 'raise', which is how a smaller, younger speaker sounds. A higher 'raise' gives a younger child, a lower one an older child; run the tool and tools/encode_voices.py again after a change. Your own recordings as voices/audio/child_m_1.wav .. _3.wav take their place.",
+      "made_from": [
+        {
+          "voice": "lalafell_m_3",
+          "raise": 1.1
+        },
+        {
+          "voice": "miqote_f_1",
+          "raise": 1.08
+        },
+        {
+          "voice": "graha_1",
+          "raise": 1.1
+        }
+      ]
     },
     {
       "id": "child_f",
@@ -147,8 +160,21 @@
       "gender": "female",
       "voice_description": "Young girl of about ten with a sweet, clear, high voice and an English accent. Earnest, cheerful and inquisitive, like a village girl helping at her family's stall. Light quick pace, studio-quality recording with no background noise.",
       "text": "Excuse me, have you seen a little brown cat? She ran off this morning and I have looked simply everywhere. If you find her, I will give you my very best ribbon!",
-      "borrow": "lalafell_f",
-      "note": "ElevenLabs voice design refuses children's voices, so no clips are generated for this entry; it borrows the small-statured adult voices instead. Drop your own clips in voices/audio/child_f_1.wav .. _3.wav to replace them."
+      "note": "ElevenLabs voice design refuses children's voices, so these are made on this computer by tools/derive_voices.py: each recording in 'made_from' with its pitch and resonances raised by 'raise', which is how a smaller, younger speaker sounds. A higher 'raise' gives a younger child, a lower one an older child; run the tool and tools/encode_voices.py again after a change. Your own recordings as voices/audio/child_f_1.wav .. _3.wav take their place.",
+      "made_from": [
+        {
+          "voice": "aura_f_1",
+          "raise": 1.1
+        },
+        {
+          "voice": "ryne_1",
+          "raise": 1.1
+        },
+        {
+          "voice": "lalafell_f_1",
+          "raise": 1.15
+        }
+      ]
     },
     {
       "id": "elder_m",

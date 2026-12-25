@@ -83,6 +83,70 @@ def cut_at_pause(pcm: np.ndarray, sr: int, max_seconds: float, *, look_back: flo
     return fade(pcm[:(first + cut) * hop], sr, fade_in=0.0)
 
 
+def stretch(pcm: np.ndarray, sr: int, factor: float, *, frame: float = 0.03, search: float = 0.01) -> np.ndarray:
+    """Makes speech ``factor`` times as long without changing its pitch.
+
+    Overlapping frames are laid down further apart (or closer) than they were taken.
+    Each one is taken, within ``search`` seconds of its place, where it best continues
+    the frame before it, so that no period of the voice is cut in two (WSOLA).
+    """
+    x = np.asarray(pcm, dtype=np.float32)
+    hop = max(8, int(frame * sr) // 2)
+    size = 2 * hop
+    if abs(factor - 1.0) < 1e-3 or len(x) < 2 * size:
+        return x.copy()
+    reach = max(1, int(search * sr))
+    window = np.hanning(size + 1)[:-1].astype(np.float32)     # at half overlap these add up to exactly 1
+    total = int(round(len(x) * factor))
+    count = total // hop + 3
+    # One hop of silence in front, so that the first frame's fade-in falls on nothing.
+    padded = np.concatenate([np.zeros(reach + hop, np.float32), x,
+                             np.zeros(4 * size + 2 * reach, np.float32)])
+    out = np.zeros(count * hop + size, np.float32)
+    at = reach
+    out[:size] += window * padded[at:at + size]
+    for k in range(1, count):
+        nominal = reach + int(round(k * hop / factor))
+        if nominal + reach + size > len(padded) or at + hop + size > len(padded):
+            break
+        follows = padded[at + hop:at + hop + size]           # what came next in the recording
+        region = padded[nominal - reach:nominal + reach + size]
+        at = nominal
+        if float(follows @ follows) > 1e-8:
+            match = np.correlate(region, follows, mode="valid")
+            power = np.cumsum(np.concatenate([[0.0], region.astype(np.float64) ** 2]))
+            match = match / np.sqrt(power[size:] - power[:-size] + 1e-9)
+            at = nominal - reach + int(match.argmax())
+        out[k * hop:k * hop + size] += window * padded[at:at + size]
+    return out[hop:hop + total]
+
+
+def raise_voice(pcm: np.ndarray, sr: int, ratio: float) -> np.ndarray:
+    """Pitch and resonances up by ``ratio`` (down if below 1); pace and length stay.
+
+    This is how a smaller speaker sounds: the recording is played faster, which
+    raises everything in it alike, and is then stretched back to its length.
+    """
+    x = np.asarray(pcm, dtype=np.float32)
+    n = len(x)
+    m = int(round(n / ratio))
+    if abs(ratio - 1.0) < 1e-3 or n < 16 or m < 16:
+        return x.copy()
+    spectrum = np.fft.rfft(x.astype(np.float64))
+    keep = m // 2 + 1
+    if keep <= len(spectrum):
+        spectrum = spectrum[:keep].copy()                    # what would end up above half the sample rate goes
+        edge = max(1, keep // 50)
+        spectrum[-edge:] *= np.cos(np.linspace(0.0, np.pi / 2, edge)) ** 2
+    else:
+        spectrum = np.concatenate([spectrum, np.zeros(keep - len(spectrum), dtype=spectrum.dtype)])
+    fast = (np.fft.irfft(spectrum, m) * (m / n)).astype(np.float32)
+    out = stretch(fast, sr, n / m)
+    if len(out) < n:
+        out = np.concatenate([out, np.zeros(n - len(out), np.float32)])
+    return out[:n]
+
+
 def fade(pcm: np.ndarray, sr: int, *, fade_in: float = 0.003, fade_out: float = 0.006) -> np.ndarray:
     pcm = pcm.copy()
     n_in, n_out = min(len(pcm), int(fade_in * sr)), min(len(pcm), int(fade_out * sr))

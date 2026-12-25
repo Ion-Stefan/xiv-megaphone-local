@@ -13,7 +13,7 @@ Resolution order for a request (first hit wins):
 1. the preset's voice override for that exact speaker
 2. a named voice or a ``rules.json`` name pattern / ModelChara id
 3. the preset's ``male`` / ``female`` fallback override
-4. body type (child / elderly) pool
+4. body type (child or teenager / elderly) pool
 5. race + gender pool
 6. gender-only pool (Hyur, the most common race)
 7. the preset's ``default`` override, then the narrator
@@ -51,7 +51,12 @@ _GENDER_ALIASES = {
     "male": "male", "m": "male", "man": "male", "masculine": "male",
     "female": "female", "f": "female", "woman": "female", "feminine": "female",
 }
-_BODY_ALIASES = {"child": "child", "elderly": "elder", "elder": "elder", "old": "elder"}
+# What the game plugin sends as BodyType. TextToTalk says "Youth" for the game's child
+# body, which children and teenagers alike have, and "Elder" for the old.
+_BODY_ALIASES = {
+    "child": "child", "youth": "child", "young": "child", "kid": "child", "teen": "child", "teenager": "child",
+    "elderly": "elder", "elder": "elder", "old": "elder",
+}
 _HONORIFICS = re.compile(
     r"^(?:ser|lord|lady|master|mistress|captain|commander|admiral|general|inspector|"
     r"the|archon|professor|doctor|elder|chief|sultana|ambassador)\s+", re.I)

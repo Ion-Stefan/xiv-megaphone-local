@@ -81,7 +81,7 @@ def missing(voices_dir: Path) -> list[dict]:
     roster = json.loads((voices_dir / "roster.json").read_text())["voices"]
     audio = voices_dir / "audio"
     return [e for e in roster
-            if not e.get("borrow") and not any(audio.glob(f"{e['id']}_1.*"))]
+            if not e.get("borrow") and not e.get("made_from") and not any(audio.glob(f"{e['id']}_1.*"))]
 
 
 def main() -> int:

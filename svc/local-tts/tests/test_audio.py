@@ -16,6 +16,23 @@ def silence(seconds: float) -> np.ndarray:
     return np.zeros(int(seconds * SR), dtype=np.float32)
 
 
+def voiced(seconds: float, f0: float = 200.0) -> np.ndarray:
+    """A few harmonics, the lowest the strongest, like a sung vowel."""
+    t = np.arange(int(seconds * SR), dtype=np.float64) / SR
+    return sum((0.3 / k) * np.sin(2 * np.pi * f0 * k * t) for k in (1, 2, 3, 4)).astype(np.float32)
+
+
+def strongest(pcm: np.ndarray) -> float:
+    """Frequency of the strongest component, in Hz."""
+    spectrum = np.abs(np.fft.rfft(pcm * np.hanning(len(pcm))))
+    return float(spectrum.argmax()) * SR / len(pcm)
+
+
+def levels(pcm: np.ndarray, frame: int = 441) -> np.ndarray:
+    n = len(pcm) // frame
+    return np.sqrt((pcm[: n * frame].reshape(n, frame).astype(np.float64) ** 2).mean(axis=1))
+
+
 class Audible(unittest.TestCase):
     def test_silence_has_no_audible_range(self):
         self.assertIsNone(audio.audible(silence(0.5), SR))
@@ -170,6 +187,63 @@ class Encoders(unittest.TestCase):
         self.assertEqual(out.dtype, np.int16)
         self.assertGreater(out[0], 30000)
         self.assertLess(out[1], -30000)
+
+
+class Stretch(unittest.TestCase):
+    def test_longer_at_the_same_pitch_and_level(self):
+        src = voiced(1.0)
+        out = audio.stretch(src, SR, 1.2)
+        self.assertEqual(len(out), round(len(src) * 1.2))
+        inner = out[SR // 10:-SR // 10]
+        self.assertAlmostEqual(strongest(inner), 200.0, delta=2.0)
+        was = levels(src).mean()
+        self.assertLess(np.abs(levels(inner) - was).max(), 0.05 * was)      # no holes or bumps where frames meet
+
+    def test_shorter_at_the_same_pitch(self):
+        src = voiced(1.0)
+        out = audio.stretch(src, SR, 0.8)
+        self.assertEqual(len(out), round(len(src) * 0.8))
+        self.assertAlmostEqual(strongest(out[SR // 10:-SR // 10]), 200.0, delta=2.0)
+
+    def test_a_factor_of_one_changes_nothing(self):
+        src = voiced(0.5)
+        np.testing.assert_array_equal(audio.stretch(src, SR, 1.0), src)
+
+    def test_a_pause_stays_a_pause(self):
+        src = np.concatenate([voiced(0.4), silence(0.4), voiced(0.4)])
+        out = audio.stretch(src, SR, 1.25)
+        level = levels(out)                                  # 10 ms steps
+        self.assertLess(level[56:94].max(), 0.001)           # 0.5 s to 1.0 s after stretching, less the edges
+        self.assertGreater(level[10:40].min(), 0.1)
+        self.assertGreater(level[110:140].min(), 0.1)
+
+
+class RaiseVoice(unittest.TestCase):
+    def test_the_pitch_goes_up_and_the_length_stays(self):
+        src = voiced(1.0, 200.0)
+        out = audio.raise_voice(src, SR, 1.2)
+        self.assertEqual(len(out), len(src))
+        self.assertAlmostEqual(strongest(out[SR // 10:-SR // 10]), 240.0, delta=2.0)
+
+    def test_everything_in_the_sound_moves_by_the_same_ratio(self):
+        out = audio.raise_voice(voiced(1.0, 200.0), SR, 1.2)[SR // 10:-SR // 10]
+        spectrum = np.abs(np.fft.rfft(out * np.hanning(len(out))))
+        at = lambda hz: spectrum[int(round(hz * len(out) / SR)) - 3:int(round(hz * len(out) / SR)) + 4].max()  # noqa: E731
+        for harmonic in (2, 3, 4):
+            self.assertGreater(at(240.0 * harmonic), 20 * at(200.0 * harmonic))
+            self.assertAlmostEqual(at(240.0 * harmonic) / at(240.0), 1 / harmonic, delta=0.05)
+
+    def test_it_can_lower_a_voice_too(self):
+        out = audio.raise_voice(voiced(1.0, 200.0), SR, 0.8)
+        self.assertEqual(len(out), SR)
+        self.assertAlmostEqual(strongest(out[SR // 10:-SR // 10]), 160.0, delta=2.0)
+
+    def test_pauses_stay_where_they_were(self):
+        src = np.concatenate([voiced(0.4), silence(0.4), voiced(0.4)])
+        level = levels(audio.raise_voice(src, SR, 1.15))
+        self.assertLess(level[45:75].max(), 0.001)
+        self.assertGreater(level[10:35].min(), 0.1)
+        self.assertGreater(level[85:110].min(), 0.1)
 
 
 if __name__ == "__main__":

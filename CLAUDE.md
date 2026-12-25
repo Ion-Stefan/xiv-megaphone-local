@@ -34,6 +34,7 @@ machine: there are no accounts, no cloud database, no telemetry and no auto-upda
 | `.venv/bin/python -m unittest discover tests` | Run unit tests (no GPU needed) |
 | `.venv/bin/python tools/bench_http.py` | Measure time to first audio over HTTP |
 | `.venv/bin/python tools/voice_worksheet.py <page.html>` | Write a copy-and-paste worksheet of the voices that still lack a recording |
+| `.venv/bin/python tools/derive_voices.py` | Make the children's voices again from the recordings named in the roster (`made_from`) |
 | `.venv/bin/python tools/encode_voices.py` | Encode new reference clips (stop the server first: needs ~6.5 GB VRAM) |
 
 ## Documentation

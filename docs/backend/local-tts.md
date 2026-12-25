@@ -22,15 +22,21 @@ recent, `cache/zonos3-prefix` on disk for all), so a line starts from the text.
 `voices/roster.json` lists every voice with the description and sample line that were
 given to ElevenLabs voice design. Each design returns three previews; type voices
 keep all three as variants (`<id>_1..3.mp3`), named characters keep one
-(`<id>_1.mp3`). All 55 entries that do not borrow have recordings. A recording
-longer than 16 s is cut at a pause when it is encoded.
+(`<id>_1.mp3`). All 55 entries made this way have recordings. A recording longer
+than 16 s is cut at a pause when it is encoded.
 
 - **pool** voices: one per playable race and gender, plus elders and creature types.
   An NPC is pinned to one variant by a hash of its name, so the same NPC always
   sounds the same and a crowd does not share one voice.
 - **named** voices: bound to specific characters through `speakers`.
-- An entry without clips can `borrow` another entry's clips. The child voices borrow
-  the Lalafell clips, because ElevenLabs does not generate children's voices.
+- The voices of children and teenagers (`child_m`, `child_f`) are made on this
+  computer, because ElevenLabs does not generate children's voices. Each entry's
+  `made_from` names three recordings of light adult voices and a `raise` ratio for
+  each; `tools/derive_voices.py` raises pitch and resonances together by that ratio,
+  which is how a smaller, younger speaker sounds, keeps the pace, and writes
+  `voices/audio/child_*_<n>.flac`. A higher ratio gives a younger child. After a
+  change: run the tool, then encode (below).
+- An entry without clips can `borrow` another entry's clips.
 - An entry without clips and without `borrow` gets a **stand-in**: one of the voices
   shipped with the model, matched by gender and fixed per entry.
 - `voices/rules.json` maps exact names, name patterns and ModelChara ids to voices.
@@ -46,8 +52,12 @@ by gender alone, or from the narrator voices, and always the same one for the sa
 name. A preset override for the player's name wins.
 
 Resolution order for a line: preset override for that speaker → named voice / rule →
-preset `male`/`female` override → body type (child, elderly) → race + gender →
-gender → preset `default` override → narrator.
+preset `male`/`female` override → body type → race + gender → gender → preset
+`default` override → narrator.
+
+Body type is what TextToTalk reports for the speaker: `Youth` (the game's child
+body, which children and teenagers have) selects the children's voices, `Elder` the
+elders'; `Adult` and `Unknown` go on to race and gender.
 
 ### Uploaded voices
 
@@ -189,6 +199,7 @@ Not measured: the effect on the game's frame rate while a line is generated.
 | `tools/voice_worksheet.py <page.html>` | A page listing every roster voice without a recording, with its description and line to copy, for making the voices by hand |
 | `tools/short_lines.py` | Checks that very short lines end where their text ends |
 | `tools/verify_audio.py` | Transcribes generated speech and compares voices with their reference clips |
+| `tools/derive_voices.py` | Makes the clips of roster entries with `made_from` (the children's voices) out of other recordings; `--list` shows what it would make |
 | `tools/encode_voices.py` | Encodes reference clips into codec frames (`--half` on an 8 GB card; `--max-seconds`, 16 by default, cuts longer recordings at a pause) |
 | `tools/fetch_previews.py` | Downloads ElevenLabs voice-design previews listed in the manifest |
 | `tools/check_lm.py` | Compares the lean language-model runtime with the reference implementation |

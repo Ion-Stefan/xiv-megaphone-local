@@ -1,6 +1,6 @@
 # Project status
 
-Last updated on 2026-12-22, after the remaining voices were added. This file records what
+Last updated on 2026-12-26, after children and teenagers got their own voices. This file records what
 exists, what was checked and how, what is known to be wrong or unfinished, and what
 to do next. The user-facing guide is [README.md](README.md); the technical reference
 is under [docs/](docs/index.md).
@@ -25,11 +25,12 @@ game ── TextToTalk plugin ──ws──► desktop app (Electron) ──htt
 | Speaking NPC dialogue from the real game | Works. Confirmed by the user in game. |
 | Speed | Faster than real time: 9–12× with the game closed, 4–5× with it running (3–5× in demanding scenes). First audio 75–100 ms (game closed), 100–260 ms in game depending on line length. |
 | Runs fully locally | Yes. No accounts, cloud database, telemetry or auto-update are left in the app. |
-| Distinct voices | 57 voice groups (117 voices). 55 groups are cloned from ElevenLabs recordings (111 clips); the 2 child groups borrow the Lalafell voices. No stand-ins are left. |
+| Distinct voices | 57 voice groups (117 voices). 55 groups are cloned from ElevenLabs recordings (111 clips); the 2 groups for children and teenagers (6 voices) are made on this computer from six of those recordings. No stand-ins are left. |
+| Children and teenagers | Get their own voices since 2026-12-26 (before, the game's "Youth" body type was not recognised and they spoke as adults). Measured, **not yet confirmed by ear.** |
 | Even volume, one take per line | Implemented and measured. **Not yet confirmed by ear.** |
 | Party chat | App and server handle it. **Needs one setting in TextToTalk; not yet seen with real party chat.** |
 | Voices page (browse, test, upload) | Implemented, checked inside the running app. **File picker not clicked by hand; full-quality step for uploads has never run.** |
-| Automated tests | Speech server 67, app 105, all passing. Linter clean. |
+| Automated tests | Speech server 80, app 105, all passing. Linter clean. |
 
 Start the speech server and the app with `Start XIV Megaphone.cmd` in the installed
 folder (see "Running it").
@@ -47,9 +48,11 @@ folder (see "Running it").
   state per voice is computed once and kept on disk (`cache/zonos3-prefix/`).
 - **Streaming**: audio is sent while it is generated, as raw PCM; leading silence is
   dropped; finished lines are cached in memory and on disk.
-- **Voice choice**: by preset override, named character, name rule, body type (child,
-  elder), race and gender, gender, then narrator; the same speaker always gets the
-  same voice (`voices.py`, `voices/roster.json`, `voices/rules.json`).
+- **Voice choice**: by preset override, named character, name rule, body type, race
+  and gender, gender, then narrator; the same speaker always gets the same voice
+  (`voices.py`, `voices/roster.json`, `voices/rules.json`). TextToTalk reports the
+  game's child body, which children and teenagers have, as body type `Youth`: those
+  speakers get the children's voices. `Elder` gets the elders' voices.
 - **One take per line**: a line of up to 300 characters is generated in one go, so
   volume, pace and tone do not change at sentence ends. Longer lines are cut into
   even parts at sentence ends.
@@ -99,7 +102,13 @@ folder (see "Running it").
   problems"). Those previews speak a text chosen by ElevenLabs, not the roster's
   sample line, and are 17–34 s long; the encoder uses about the first 13–16 s, cut
   at a pause.
-- The two child entries borrow the Lalafell recordings (see "Known problems").
+- The voices for children and teenagers (`child_m`, `child_f`, three each) are made
+  here by `tools/derive_voices.py`: a light adult recording with pitch and resonances
+  raised together by 8–15 %, which is how a smaller, younger speaker sounds, at the
+  same pace. Sources and ratios are in the roster (`made_from`): boys from
+  `lalafell_m_3` ×1.10, `miqote_f_1` ×1.08 and `graha_1` ×1.10; girls from `aura_f_1`
+  ×1.10, `ryne_1` ×1.10 and `lalafell_f_1` ×1.15. They were chosen by measurement out
+  of 23 variants (see "Known problems", 2).
 
 ## Running it
 
@@ -119,7 +128,7 @@ and [docs/development/setup.md](docs/development/setup.md).
 
 | Check | Result |
 |-------|--------|
-| Unit tests | Server: 63 pass (`.venv/bin/python -m unittest discover tests`). App: 105 pass (`npm test`). |
+| Unit tests | Server: 80 pass (`.venv/bin/python -m unittest discover tests`). App: 105 pass (`npm test`), last run before the children's voices; the app was not changed for them. |
 | Lint | Biome clean. |
 | Real game, NPC dialogue | Lines arrive and are spoken; the user confirmed "all works". |
 | First audio, game running | 40 characters 100–170 ms, 75: 130–170 ms, 155: 180–200 ms, 275: 230–260 ms. |
@@ -127,6 +136,7 @@ and [docs/development/setup.md](docs/development/setup.md).
 | Voices page in the packaged app | Driven through the debugging port: lists 16 + 14 + 27 groups, play starts a line in the chosen voice, test text is kept and can be reset, an upload from the app's own origin is accepted and shown as "Your file / Quick version", removing it restores the stand-in. |
 | Upload on the live server | A clip replaced a stand-in voice and spoke at once; a non-audio file and an unknown voice were refused with a reason. |
 | The 48 newest voice clips, after encoding | Each spoke a 102-character line through the server: first audio 97 ms median (129 ms at most), 6.1–11.1 s long, −22.8 to −19.8 LUFS. All 117 voices report `clip` and `full`. |
+| Children's voices, 2026-12-26 | Six lines sent the way the game sends them: Honoroit and Chalberon (Elezen, `Youth`) now get `child_m_3` and `child_m_1`, a `Youth` girl `child_f_3`, an adult and an elder their usual voices; first audio 85–132 ms. Pitch of the six voices over 24 lines: 201–374 Hz (median per line); the adult voice Honoroit had before: 133–187 Hz on the same lines. Transcribed with Whisper: 4 long and 6 very short lines per voice, every word right except "Rosehouse" written as "Rose House"; short lines 0.3–1.8 s long, none ran on. |
 | Party chat through the server | Two simulated party lines were spoken in the expected voices at −21.4 and −21.6 LUFS. |
 | Resource use | See "What it takes while playing" in [docs/backend/local-tts.md](docs/backend/local-tts.md). |
 
@@ -138,6 +148,9 @@ and [docs/development/setup.md](docs/development/setup.md).
 - **Speaking rate after the last change**: how closely 0.8×–1.75× is followed was
   measured before the length-aware conversion was introduced, not after.
 - **How the 34 newest voices sound**, and whether each fits its character.
+- **How the six children's voices sound.** They were chosen by pitch, steadiness and
+  transcription, not by ear. Whether the boys sound like boys and not like girls or
+  small men has to be heard.
 - **Real party chat** from the game (only simulated messages).
 - **The file picker** on the Voices page (upload was exercised through the same
   server call, not by clicking through the dialog).
@@ -157,8 +170,24 @@ and [docs/development/setup.md](docs/development/setup.md).
    worked). Voice design on the ElevenLabs website worked at the same time, so the
    limit is on the connector's side; which limit it is, is not known. The remaining
    voices were made on the website.
-2. **No children's voices.** ElevenLabs' safety filter refuses them; this was not
-   worked around. `child_m` and `child_f` borrow the Lalafell recordings.
+2. **Children's voices are not recordings of children.** ElevenLabs' safety filter
+   refuses to design them, and this was not worked around there. Instead six light
+   adult recordings are raised in pitch and resonance on this computer (see
+   "Voices"). Findings from choosing them:
+   - Raised by 13–17 %, a voice often jumped to 350–390 Hz on excited lines
+     (squeaky); raised by 5–10 % the same sources stayed at 210–300 Hz. The ratios in
+     the roster are the highest that stayed steady.
+   - Even so, an excited line can come out high: in the last check one boy's voice
+     reached 374 Hz and one girl's 325 Hz on "My lord, please! …". The same line
+     varies from take to take (301 Hz in an earlier take).
+   - One boy's voice is made from a woman's recording (the usual way boys are
+     voiced); whether it reads as a boy has not been heard.
+   - To change one: edit its `raise` (or source) in `voices/roster.json`, run
+     `tools/derive_voices.py`, then stop the server, run
+     `tools/encode_voices.py --half` and start the server. A real recording uploaded
+     on the Voices page takes a voice's place without any of that.
+   - Named teenagers (Alphinaud, Alisaie) are not affected: they have their own
+     voices, designed as young adults (Alphinaud speaks at about 129 Hz).
 3. **Uploaded voices stay in the "quick" version** (speaker embedding only), which
    follows the script less reliably on very short lines. The server is meant to
    prepare the full version by itself once 4.3 GB of graphics memory are free, but on
@@ -232,9 +261,21 @@ and [docs/development/setup.md](docs/development/setup.md).
     1.1 GB free with the game running. The fix (`autoMemoryReclaim=gradual` under
     `[experimental]` in `%UserProfile%\.wslconfig`, then `wsl --shutdown` once) was
     proposed and not applied.
-26. **The PC shut down once during a long benchmark** earlier in the work (Windows
-    logged Kernel-Power 41). The cause was not found. Test runs were kept short
-    afterwards.
+26. **The PC went down twice during this work.**
+    - 2026-12-21 22:37, during a long benchmark: Windows logged Kernel-Power 41
+      without a stop code (a hang or power loss, ended with the power button).
+    - 2026-12-26 00:18, with the game running: a blue screen, stop code 0x50
+      (PAGE_FAULT_IN_NONPAGED_AREA), 20–45 s after the speech server had been
+      started for the third time within eight minutes (it was stopped and started to
+      encode voices). Windows could not write a crash dump, so which driver faulted
+      is not known. No project file was damaged.
+    - The system log also holds four unexpected shutdowns from before this project
+      existed (2026-11-04, 11-13, 11-14 during sleep, and 12-16).
+    The cause was not found in either case. What the two have in common is unusual
+    load from the speech server next to other work on the graphics card; in normal
+    play (one server start, lines now and then) no crash has been seen. Until more
+    is known: do not stop and start the server repeatedly while the game runs, and
+    encode voices with the game closed.
 27. **Graphics memory is nearly full with the game running**: 3.2 GB for the server
     plus 3.4–4.2 GB for the game on an 8 GB card.
 
@@ -251,13 +292,15 @@ In rough order of value:
    construct, imperial, villain, pirate, narrator) on the Voices page and regenerate
    any that do not fit; `tools/voice_worksheet.py` lists roster voices without a
    recording, and a replacement goes in through **Replace with a file**.
-4. **Make uploaded voices reach full quality by themselves** (problem 3): free the
+4. **Listen to the children's voices** (Voices page, under "Children"; or any
+   child or teenager in game) and adjust the ones that do not fit (problem 2).
+5. **Make uploaded voices reach full quality by themselves** (problem 3): free the
    model's graphics memory while the encoder runs, or lower what the encoder needs.
-5. **Give memory back to Windows**: the `.wslconfig` change in problem 25.
-6. **Restrict who may call the server** (problem 14).
-7. **Limit the disk cache** (problem 15) and write `tools/fetch_models.py`
+6. **Give memory back to Windows**: the `.wslconfig` change in problem 25.
+7. **Restrict who may call the server** (problem 14).
+8. **Limit the disk cache** (problem 15) and write `tools/fetch_models.py`
    (problem 16).
-8. **Shorter first audio for long lines**: feed the text to the model in one pass
+9. **Shorter first audio for long lines**: feed the text to the model in one pass
    instead of token by token (`LeanLM.feed`). Only worth doing if the delay starts to
    matter.
 9. **A proper installer** and a way to start the server without a console window.
