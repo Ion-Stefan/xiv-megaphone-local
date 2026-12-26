@@ -450,13 +450,14 @@ def _group_info(gid: str) -> dict:
             "lufs": round(synth.voice_level(v), 1) if synth.has_level(v) else None,
         }
 
+    ids = {v.id for v in variants}
     return {
         "id": gid, "kind": variants[0].kind, "source": variants[0].source,
         **lib.meta.get(gid, {}),
         "variants": [v.id for v in variants],
         "voices": [one(v) for v in variants],
         "primary": variants[lib.primary.get(gid, 0)].id,
-        "speakers": sorted(n for n, g in lib.speakers.items() if g == gid),
+        "speakers": sorted(n for n, g in lib.speakers.items() if g == gid or g in ids),
         # one more voice can be added to a pool as <id>_<next number> (a character has one voice)
         "next": f"{gid}_{len(variants) + 1}" if len(variants) < 9 and variants[0].kind == "pool"
                 and f"{gid}_{len(variants) + 1}" not in lib.voices else None,

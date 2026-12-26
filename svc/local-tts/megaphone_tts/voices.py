@@ -59,7 +59,8 @@ _BODY_ALIASES = {
 }
 _HONORIFICS = re.compile(
     r"^(?:ser|lord|lady|master|mistress|captain|commander|admiral|general|inspector|"
-    r"the|archon|professor|doctor|elder|chief|sultana|ambassador)\s+", re.I)
+    r"the|archon|professor|doctor|elder|chief|sultana|ambassador|"
+    r"count|countess|archbishop|king|queen|prince|princess|emperor|empress)\s+", re.I)
 
 
 def _strip_accents(s: str) -> str:
@@ -210,6 +211,7 @@ class VoiceLibrary:
 
         # Drop-in clips: voices/custom/<name>.wav (+ <name>.txt transcript).
         custom = root / "custom"
+        own: set[str] = set()
         if custom.is_dir():
             for clip in sorted(custom.iterdir()):
                 if clip.suffix.lower() not in AUDIO_EXTS:
@@ -219,11 +221,14 @@ class VoiceLibrary:
                     log.warning("custom voice %s has no transcript (%s); skipped", clip.name, txt.name)
                     continue
                 name = norm_name(clip.stem)
-                v = Voice(f"custom:{name}", clip, txt.read_text("utf-8").strip(), name, "custom")
+                # A roster entry may have the same id as the speaker's name; keep the two apart.
+                gid = name if all(x.kind == "custom" for x in lib.groups.get(name, [])) else f"custom:{name}"
+                v = Voice(f"custom:{name}", clip, txt.read_text("utf-8").strip(), gid, "custom")
                 lib.voices[v.id] = v
-                lib.groups.setdefault(name, []).append(v)
-                lib.primary.setdefault(name, 0)
-                lib.speakers.setdefault(name, name)
+                lib.groups.setdefault(gid, []).append(v)
+                lib.primary.setdefault(gid, 0)
+                lib.speakers[name] = v.id       # a recording of your own for a speaker beats the roster's choice
+                own.add(name)
 
         rules_path = root / "rules.json"
         if rules_path.exists():
@@ -234,7 +239,8 @@ class VoiceLibrary:
                 except re.error as e:
                     log.warning("bad pattern %r in rules.json: %s", r.get("pattern"), e)
             for name, voice in data.get("speakers", {}).items():
-                lib.speakers[norm_name(name)] = voice
+                if norm_name(name) not in own:  # ... and the rules' choice
+                    lib.speakers[norm_name(name)] = voice
             for mid, voice in data.get("model_chara", {}).items():
                 try:
                     lib.model_chara[int(mid)] = voice

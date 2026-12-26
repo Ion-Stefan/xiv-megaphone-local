@@ -95,9 +95,47 @@ class Resolve(unittest.TestCase):
         r = self.voice(speaker="Guard", race="Hyur", gender="Male", body_type="Adult")
         self.assertEqual(r.voice.group, "hyur_m")
 
+    def test_titles_in_front_of_a_name_are_ignored(self):
+        for speaker in ("Ser Thancred", "Count Thancred de Fortemps", "Archbishop Thancred VII", "King Thancred"):
+            self.assertEqual(self.voice(speaker=speaker).voice.group, "thancred", speaker)
+
     def test_unknown_race_falls_back_to_gender_then_default(self):
         self.assertEqual(self.voice(speaker="Stranger", race="Unknown", gender="Female").voice.group, "hyur_f")
         self.assertEqual(self.voice(speaker="").voice.group, "narrator")
+
+
+class OwnRecordings(unittest.TestCase):
+    """voices/custom/<name>.wav is the voice of the speaker called <name>, whatever else claims the name."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        root = Path(self.tmp.name)
+        (root / "audio").mkdir()
+        (root / "custom").mkdir()
+        (root / "roster.json").write_text(json.dumps(ROSTER))
+        (root / "rules.json").write_text(json.dumps(RULES))
+        for clip in CLIPS:
+            (root / "audio" / f"{clip}.mp3").write_bytes(b"")
+        for name in ("thancred", "midgardsormr", "edmont"):
+            (root / "custom" / f"{name}.wav").write_bytes(b"")
+            (root / "custom" / f"{name}.txt").write_text("t")
+        self.lib = VoiceLibrary.load(root)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_it_wins_over_a_named_voice_of_the_roster(self):
+        self.assertEqual(self.lib.resolve(speaker="Thancred").voice.id, "custom:thancred")
+
+    def test_it_wins_over_a_speaker_rule(self):
+        self.assertEqual(self.lib.resolve(speaker="Midgardsormr").voice.id, "custom:midgardsormr")
+
+    def test_it_is_found_behind_a_title_and_a_family_name(self):
+        self.assertEqual(self.lib.resolve(speaker="Count Edmont de Fortemps").voice.id, "custom:edmont")
+
+    def test_other_speakers_are_not_affected(self):
+        self.assertEqual(self.lib.resolve(speaker="Elder Dragon").voice.group, "dragon")
+        self.assertEqual(self.lib.resolve(speaker="Guard", race="Hyur", gender="Male").voice.group, "hyur_m")
 
 
 if __name__ == "__main__":

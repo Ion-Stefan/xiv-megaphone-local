@@ -41,7 +41,8 @@ than 16 s is cut at a pause when it is encoded.
   shipped with the model, matched by gender and fixed per entry.
 - `voices/rules.json` maps exact names, name patterns and ModelChara ids to voices.
 - `voices/custom/<name>.wav` + `<name>.txt` (transcript) adds your own voice for the
-  speaker called `<name>`.
+  speaker called `<name>` (lower case, as the game shows it: `edmont.wav`,
+  `feo ul.wav`). It wins over a roster character and over a rule for the same name.
 - `voices/uploads/<voice id>.wav` holds recordings uploaded from the app's Voices
   page (see below). One takes the place of the voice with that id, whatever it was
   before; an id one past the last voice of a pool adds a voice to it.
@@ -54,6 +55,10 @@ name. A preset override for the player's name wins.
 Resolution order for a line: preset override for that speaker → named voice / rule →
 preset `male`/`female` override → body type → race + gender → gender → preset
 `default` override → narrator.
+
+A speaker's name is matched as the game shows it, then without a title in front
+(`Ser`, `Lord`, `Count`, `Archbishop`, `Master` and the like), then by its first word,
+so "Count Edmont de Fortemps" finds the voice for `edmont`.
 
 Body type is what TextToTalk reports for the speaker: `Youth` (the game's child
 body, which children and teenagers have) selects the children's voices, `Elder` the
