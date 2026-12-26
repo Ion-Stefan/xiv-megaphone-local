@@ -1,7 +1,15 @@
-import { contextBridge, ipcRenderer } from "electron";
+import { contextBridge, type IpcRendererEvent, ipcRenderer } from "electron";
+import type { DictionaryEntry } from "../shared/dictionary";
 import type { SupportedLanguage } from "../shared/i18n/types";
 import type { CancelScopePayload, DialogueEvent, PlaybackRequest } from "../shared/playback";
 import type { ConnectionStatus, LogLine, Preset } from "../shared/types";
+
+/** Calls `cb` with whatever the main process sends on `channel`; returns how to stop listening. */
+function listen<T>(channel: string, cb: (payload: T) => void): () => void {
+  const handler = (_: IpcRendererEvent, payload: T) => cb(payload);
+  ipcRenderer.on(channel, handler);
+  return () => ipcRenderer.removeListener(channel, handler);
+}
 
 contextBridge.exposeInMainWorld("electronAPI", {
   getPresets: () => ipcRenderer.invoke("getPresets"),
@@ -9,6 +17,8 @@ contextBridge.exposeInMainWorld("electronAPI", {
   deletePreset: (id: string) => ipcRenderer.invoke("deletePreset", id),
   setActivePreset: (id: string) => ipcRenderer.invoke("setActivePreset", id),
   getActivePreset: () => ipcRenderer.invoke("getActivePreset"),
+  getDictionary: () => ipcRenderer.invoke("getDictionary"),
+  saveDictionary: (entries: DictionaryEntry[]) => ipcRenderer.invoke("saveDictionary", entries),
   getConnectionState: () => ipcRenderer.invoke("getConnectionState"),
   reconnect: () => ipcRenderer.invoke("reconnect"),
   disconnect: () => ipcRenderer.invoke("disconnect"),
@@ -18,36 +28,15 @@ contextBridge.exposeInMainWorld("electronAPI", {
   setStartOnStartup: (enabled: boolean) => ipcRenderer.invoke("setStartOnStartup", enabled),
   getVolume: () => ipcRenderer.invoke("getVolume"),
   setVolume: (volume: number) => ipcRenderer.invoke("setVolume", volume),
-  onPresetsChanged: (cb: (presets: Preset[]) => void) => {
-    const handler = (_, d) => cb(d);
-    ipcRenderer.on("onPresetsChanged", handler);
-    return () => ipcRenderer.removeListener("onPresetsChanged", handler);
-  },
-  onConnectionChanged: (cb: (status: ConnectionStatus) => void) => {
-    const handler = (_, d) => cb(d);
-    ipcRenderer.on("onConnectionChanged", handler);
-    return () => ipcRenderer.removeListener("onConnectionChanged", handler);
-  },
-  onLogLine: (cb: (line: LogLine) => void) => {
-    const handler = (_, d) => cb(d);
-    ipcRenderer.on("onLogLine", handler);
-    return () => ipcRenderer.removeListener("onLogLine", handler);
-  },
-  createStream: (cb: (payload: PlaybackRequest) => void) => {
-    const handler = (_, d) => cb(d);
-    ipcRenderer.on("createStream", handler);
-    return () => ipcRenderer.removeListener("createStream", handler);
-  },
-  cancelStream: (cb: (payload: CancelScopePayload) => void) => {
-    const handler = (_, d) => cb(d);
-    ipcRenderer.on("cancelStream", handler);
-    return () => ipcRenderer.removeListener("cancelStream", handler);
-  },
-  dialogueEvent: (cb: (event: DialogueEvent) => void) => {
-    const handler = (_, d) => cb(d);
-    ipcRenderer.on("dialogueEvent", handler);
-    return () => ipcRenderer.removeListener("dialogueEvent", handler);
-  },
+  onDictionaryChanged: (cb: (entries: DictionaryEntry[]) => void) =>
+    listen("onDictionaryChanged", cb),
+  onPresetsChanged: (cb: (presets: Preset[]) => void) => listen("onPresetsChanged", cb),
+  onConnectionChanged: (cb: (status: ConnectionStatus) => void) =>
+    listen("onConnectionChanged", cb),
+  onLogLine: (cb: (line: LogLine) => void) => listen("onLogLine", cb),
+  createStream: (cb: (payload: PlaybackRequest) => void) => listen("createStream", cb),
+  cancelStream: (cb: (payload: CancelScopePayload) => void) => listen("cancelStream", cb),
+  dialogueEvent: (cb: (event: DialogueEvent) => void) => listen("dialogueEvent", cb),
   playerReady: () => ipcRenderer.invoke("playerReady"),
   getVersion: () => ipcRenderer.invoke("app:get-version"),
   shellOpenExternal: (url: string) => ipcRenderer.invoke("shellOpenExternal", url),

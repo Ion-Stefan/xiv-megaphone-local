@@ -40,11 +40,18 @@ export function loadPresets(): Preset[] {
   return filePresets;
 }
 
+/** Ids are "default" or made by the app (a UUID); they become file names. */
+function isPresetId(id: unknown): id is string {
+  return typeof id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(id);
+}
+
 export function savePreset(preset: Preset): void {
+  if (!isPresetId(preset?.id)) throw new Error("not a profile id");
   writeFileSync(join(presetsDir, `${preset.id}.json`), JSON.stringify(preset, null, 2));
 }
 
 export function deletePreset(id: string): void {
+  if (!isPresetId(id)) return;
   const path = join(presetsDir, `${id}.json`);
   if (!existsSync(path)) return;
 

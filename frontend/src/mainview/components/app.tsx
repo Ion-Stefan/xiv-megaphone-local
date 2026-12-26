@@ -4,6 +4,7 @@ import { Outlet } from "react-router-dom";
 import {
   getActivePreset,
   getConnectionState,
+  getDictionary,
   getPort,
   getPresets,
   getStartOnStartup,
@@ -23,6 +24,7 @@ export const App: React.FC = () => {
     setPort,
     setStartOnStartup,
     setVolume,
+    setDictionary,
   } = useStore();
 
   useEffect(() => {
@@ -33,6 +35,7 @@ export const App: React.FC = () => {
       getPort(),
       getStartOnStartup(),
       getVolume(),
+      getDictionary(),
     ])
       .then(
         ([
@@ -42,6 +45,7 @@ export const App: React.FC = () => {
           portResult,
           startupResult,
           volumeResult,
+          dictionary,
         ]) => {
           setPresets(localPresets);
           setActivePresetId(activePresetId);
@@ -49,22 +53,31 @@ export const App: React.FC = () => {
           setPort(portResult.port);
           setStartOnStartup(startupResult.enabled);
           setVolume(volumeResult.volume);
+          setDictionary(dictionary);
         },
       )
       .catch((error: unknown) => {
         console.error("Failed to initialize app settings:", error);
       });
-  }, [setPresets, setActivePresetId, setConnectionStatus, setPort, setStartOnStartup, setVolume]);
+  }, [
+    setPresets,
+    setActivePresetId,
+    setConnectionStatus,
+    setPort,
+    setStartOnStartup,
+    setVolume,
+    setDictionary,
+  ]);
 
   return (
     <TooltipProvider>
       <QueryClientProvider client={queryClient}>
-        <div className="flex h-full overflow-hidden mesh-bg text-foreground">
+        <div className="flex h-full overflow-hidden text-foreground">
           <AudioPlayer />
           <Sidebar />
-          <div className="flex-1 overflow-y-auto">
+          <main className="app-backdrop min-w-0 flex-1 overflow-y-auto">
             <Outlet />
-          </div>
+          </main>
         </div>
       </QueryClientProvider>
     </TooltipProvider>

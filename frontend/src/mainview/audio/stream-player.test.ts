@@ -155,6 +155,25 @@ describe("StreamPlayer", () => {
     expect(deps.getAudioContext).toHaveBeenCalledWith(RATE);
   });
 
+  it("reports which voice the server chose for the line", async () => {
+    const onAccepted = vi.fn();
+    const { player } = setup({
+      createStream: vi.fn(async () => ({
+        streamId: "s1",
+        gain: 0.5,
+        sampleRate: RATE,
+        voice: "alphinaud_1",
+      })),
+      onAccepted,
+    });
+    player.play(makeJob("job-7"));
+    await flush();
+    expect(onAccepted).toHaveBeenCalledWith(
+      "job-7",
+      expect.objectContaining({ voice: "alphinaud_1" }),
+    );
+  });
+
   it("schedules the first audio as soon as a small amount has arrived", async () => {
     const { player, audio, stream } = setup();
     player.play(makeJob());

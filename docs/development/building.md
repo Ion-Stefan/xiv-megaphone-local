@@ -34,3 +34,24 @@ auto-update. Rebuild and copy again to update it.
 `electron-forge` is still configured (`forge.config.js`), but its packager stops
 silently while unpacking Electron under recent Node.js versions, which is why the
 script exists. Publishing and `update-electron-app` were removed.
+
+## The logo and the icons
+
+The logo is drawn by `frontend/scripts/make-icons.mjs` (the `logo()` function at its
+top is the drawing). Running it writes everything that shows the logo:
+
+| File | Used for |
+|------|----------|
+| `art-assets/logo.svg` | The sidebar |
+| `art-assets/logo-256.png` | The window's icon, the README |
+| `resources/app.ico` | The program's icon (16 to 256 pixels) |
+| `resources/connected.ico` | The tray icon while the game is connected |
+| `resources/disconnected.ico` | The tray icon while it is not: grey, without the sound waves |
+
+```
+CHROME=/path/to/chrome node scripts/make-icons.mjs
+```
+
+It needs a Chrome or Chromium to turn the drawing into pixels, and nothing else: the
+PNG and ICO files are written by the script itself. Sizes up to 24 pixels use a bolder
+cut of the drawing so that the tray icon stays readable.

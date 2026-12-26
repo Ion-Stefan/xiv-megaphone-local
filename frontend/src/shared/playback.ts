@@ -10,6 +10,8 @@ export interface PlaybackRequest {
   audioClass: AudioClass;
   source: TextSource;
   chatType: XivChatType | null;
+  /** The line as the game wrote it, when the dictionary rewrote part of it (`tts.text` is what is spoken). */
+  original?: string;
   tts: CreateStreamRequest;
 }
 

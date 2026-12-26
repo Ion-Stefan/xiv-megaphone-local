@@ -12,6 +12,8 @@ The preload script (`src/preload/index.ts`) exposes typed methods via `contextBr
 | `deletePreset` | `id: string` | `void` | Delete a preset |
 | `getActivePreset` | — | `string` | Get active preset ID |
 | `setActivePreset` | `id: string` | `void` | Set active preset |
+| `getDictionary` | — | `DictionaryEntry[]` | The words and their spellings |
+| `saveDictionary` | `entries: DictionaryEntry[]` | `DictionaryEntry[]` | Store the whole dictionary; answers with the list as stored. Applies from the next line |
 | `getPort` | — | `number` | Get WebSocket port |
 | `setPort` | `port: number` | `void` | Set WebSocket port |
 | `getStartOnStartup` | — | `boolean` | Get auto-start setting |
@@ -28,6 +30,7 @@ The preload script (`src/preload/index.ts`) exposes typed methods via `contextBr
 | Event | Payload | Description |
 |-------|---------|-------------|
 | `onPresetsChanged` | — | Presets were modified on disk |
+| `onDictionaryChanged` | `DictionaryEntry[]` | The dictionary was saved |
 | `onConnectionChanged` | `ConnectionStatus` | Connection state changed |
 | `onLogLine` | `LogLine` | New log entry |
 | `createStream` | `PlaybackRequest` | TTS stream request with audio class and metadata |
@@ -47,9 +50,26 @@ interface PlaybackRequest {
   audioClass: "npc" | "chat" | "flavor"
   source: "Chat" | "AddonTalk" | "AddonBattleTalk" | "None"
   chatType: XivChatType | null
+  original?: string   // the line as the game wrote it, when the dictionary changed it
   tts: CreateStreamRequest
 }
 ```
+
+### DictionaryEntry
+
+```typescript
+interface DictionaryEntry {
+  id: string
+  word: string        // as the game writes it
+  sayAs: string       // what the speech engine is given instead
+  wholeWord: boolean  // leave it alone inside a longer word
+  matchCase: boolean  // only in exactly this capitalisation
+  enabled: boolean
+}
+```
+
+A preset's id becomes a file name (`presets/<id>.json`), so `savePreset` and
+`deletePreset` accept only letters, digits, `_` and `-`.
 
 `CreateStreamRequest.rawPayload` contains the original SeString payload before
 TextToTalk normalization. It is preserved for dialogue cache identity, while

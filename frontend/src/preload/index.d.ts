@@ -1,3 +1,4 @@
+import type { DictionaryEntry } from "../shared/dictionary";
 import type { I18nState, SupportedLanguage } from "../shared/i18n/types";
 import type { CancelScopePayload, DialogueEvent, PlaybackRequest } from "../shared/playback";
 import type { ConnectionStatus, LogLine, Preset } from "../shared/types";
@@ -19,6 +20,10 @@ declare global {
       setStartOnStartup(enabled: boolean): Promise<void>;
       getVolume(): Promise<{ volume: number }>;
       setVolume(volume: number): Promise<void>;
+      getDictionary(): Promise<DictionaryEntry[]>;
+      /** Saves the whole list; resolves with it as it was stored. Applies from the next line on. */
+      saveDictionary(entries: DictionaryEntry[]): Promise<DictionaryEntry[]>;
+      onDictionaryChanged(cb: (entries: DictionaryEntry[]) => void): () => void;
       onPresetsChanged(cb: (presets: Preset[]) => void): () => void;
       onConnectionChanged(cb: (status: ConnectionStatus) => void): () => void;
       onLogLine(cb: (line: LogLine) => void): () => void;

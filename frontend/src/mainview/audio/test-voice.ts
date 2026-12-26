@@ -1,3 +1,4 @@
+import type { CreateStreamRequest } from "../../shared/models";
 import type { StreamPlayback, StreamPlayer } from "./stream-player";
 
 /**
@@ -25,6 +26,22 @@ export function playTestLine(text: string, voice: string): StreamPlayback | null
     source: "None",
     chatType: null,
     tts: { text, voice, source: "None", volume: 1 },
+  });
+}
+
+/**
+ * Speaks a line again the way the game sent it (speaker, race, gender), so that it gets
+ * the voice it had. A test line already playing is cut off. Null if audio is not up yet.
+ */
+export function replayLine(tts: CreateStreamRequest): StreamPlayback | null {
+  if (!player) return null;
+  return player.play({
+    id: `test_${Date.now()}_${++counter}`,
+    receivedAt: Date.now(),
+    audioClass: "npc",
+    source: "None",
+    chatType: null,
+    tts: { ...tts, source: "None", volume: 1 },
   });
 }
 

@@ -44,6 +44,17 @@ describe("voice sections", () => {
     ]);
   });
 
+  it("lists a recording of your own for a speaker among the characters", () => {
+    const own = group({ id: "feo ul", kind: "custom", speakers: ["feo ul"] });
+    expect(sectionOf(own)).toBe("characters");
+    expect(characterName(own.id)).toBe("Feo Ul");
+    expect(groupsIn([...groups, own], "characters").map((g) => g.id)).toEqual([
+      "alphinaud",
+      "feo ul",
+      "yshtola",
+    ]);
+  });
+
   it("keeps the roster's order for races and lists characters by name", () => {
     expect(groupsIn(groups, "races").map((g) => g.id)).toEqual(["hyur_m", "miqote_f"]);
     expect(groupsIn(groups, "characters").map((g) => g.id)).toEqual(["alphinaud", "yshtola"]);

@@ -25,6 +25,7 @@ machine: there are no accounts, no cloud database, no telemetry and no auto-upda
 | `npm run build` | Build to `build/` |
 | `scripts/package-win.sh [dest]` | Build the Windows app from Linux/WSL (optionally copy it and a launcher to `dest`) |
 | `node scripts/fake-game.mjs` | Pretend to be the game's TextToTalk plugin and send test lines |
+| `CHROME=<chrome> node scripts/make-icons.mjs` | Draw the logo again and write every icon file made from it |
 
 ### Speech server (`svc/local-tts/`)
 

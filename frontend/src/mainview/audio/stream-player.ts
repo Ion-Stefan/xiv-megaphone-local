@@ -27,6 +27,8 @@ export interface CreatedStream {
   streamId: string;
   gain: number;
   sampleRate?: number;
+  /** The voice the speech server chose for the line. */
+  voice?: string;
 }
 
 /** How long a line took to become audible, measured from when the game sent it. */
@@ -60,6 +62,8 @@ export interface StreamPlayerDeps {
   subscribeAudioSettings?: (listener: () => void) => () => void;
   onPlaybackEvent?: (event: "complete" | "cancel") => void;
   onTiming?: (timing: PlaybackTiming) => void;
+  /** Called once the speech server has accepted a line, with what it answered. */
+  onAccepted?: (jobId: string, stream: CreatedStream) => void;
 }
 
 const DEFAULT_SAMPLE_RATE = 44100;
@@ -134,10 +138,12 @@ export class StreamPlayer {
     const stale = () => gen !== this.gen || ac.signal.aborted;
 
     try {
-      const { streamId, gain, sampleRate } = await this.deps.createStream({
+      const created = await this.deps.createStream({
         ...job.tts,
         speakingRate: this.deps.getSpeakingRate(),
       });
+      const { streamId, gain, sampleRate } = created;
+      this.deps.onAccepted?.(job.id, created);
 
       const acceptedMs = Date.now() - job.receivedAt;
 

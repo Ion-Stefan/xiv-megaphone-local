@@ -1,5 +1,6 @@
 import type { WebContents } from "electron";
 import type WebSocket from "ws";
+import { applyDictionary, type DictionaryEntry } from "../../shared/dictionary";
 import { type AudioClass, type PlaybackRequest, XivChatType } from "../../shared/playback";
 import type { Preset } from "../../shared/types";
 import type { IpcMessage } from "../models/IpcMessage";
@@ -9,6 +10,8 @@ import { SocketManager } from "./socket";
 export interface TtsSocketOptions {
   port: number;
   preset: Preset;
+  /** Words to rewrite before a line is spoken. */
+  dictionary?: DictionaryEntry[];
   webContents: WebContents;
   onConnected?: () => void;
   onDisconnected?: () => void;
@@ -50,6 +53,7 @@ function normalizeCharacterMetadata(value: string | null | undefined): string | 
 
 export class TtsSocket extends SocketManager {
   private preset: Preset;
+  private dictionary: DictionaryEntry[];
   private player: PlaybackIpc;
 
   constructor(options: TtsSocketOptions) {
@@ -57,6 +61,7 @@ export class TtsSocket extends SocketManager {
     // it resolves "localhost" (its Websocket backend ends up on ::1). Try both.
     super([`ws://127.0.0.1:${options.port}/Messages`, `ws://[::1]:${options.port}/Messages`]);
     this.preset = options.preset;
+    this.dictionary = options.dictionary ?? [];
     this.player = new PlaybackIpc(options.webContents);
 
     this.onOpen = options.onConnected ?? null;
@@ -65,6 +70,10 @@ export class TtsSocket extends SocketManager {
 
   updatePreset(preset: Preset): void {
     this.preset = preset;
+  }
+
+  updateDictionary(dictionary: DictionaryEntry[]): void {
+    this.dictionary = dictionary;
   }
 
   protected _onOpen(): void {
@@ -117,12 +126,7 @@ export class TtsSocket extends SocketManager {
       return;
     }
 
-    let text = message.Payload;
-    if (this.preset.lexicon) {
-      for (const [word, replacement] of Object.entries(this.preset.lexicon)) {
-        text = text.replaceAll(word, replacement);
-      }
-    }
+    const text = applyDictionary(message.Payload, this.dictionary);
 
     const request: PlaybackRequest = {
       id: nextRequestId(),
@@ -130,6 +134,8 @@ export class TtsSocket extends SocketManager {
       audioClass,
       source: message.Source,
       chatType: message.ChatType,
+      // What the game wrote, when the dictionary changed it.
+      original: text === message.Payload ? undefined : message.Payload,
       tts: {
         text,
         speaker: message.Speaker?.toLowerCase(),

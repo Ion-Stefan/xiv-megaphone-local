@@ -23,18 +23,20 @@ import {
   type VoiceInfo,
 } from "../api";
 import { playTestLine, stopTestLine } from "../audio/test-voice";
+import { useVoiceNames } from "../lib/voice-names";
 import {
-  characterName,
   groupsIn,
+  isCharacter,
   loadTestText,
   matchesSearch,
-  raceName,
   saveTestText,
   titleCase,
   VOICE_SECTIONS,
   type VoiceSection,
   voiceNumber,
 } from "../lib/voices";
+import { Page, Panel } from "./Page";
+import { SpeakerVoices } from "./SpeakerVoices";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
@@ -73,44 +75,15 @@ export function VoicesPage() {
   const [ownText, setOwnText] = useState<string | null>(() => loadTestText(window.localStorage));
   const text = ownText ?? t("voices.defaultText");
   const [search, setSearch] = useState("");
-  const [section, setSection] = useState<VoiceSection>("races");
+  const [section, setSection] = useState<VoiceSection | "speakers">("races");
   const [playing, setPlaying] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
+  const { groupName } = useVoiceNames();
   const fileInput = useRef<HTMLInputElement>(null);
   const uploadTarget = useRef<string | null>(null);
 
   useEffect(() => () => stopTestLine(), []);
-
-  const typeNames: Record<string, string> = {
-    child: t("voices.types.child"),
-    elder: t("voices.types.elder"),
-    moogle: t("voices.types.moogle"),
-    beastman: t("voices.types.beastman"),
-    sprite: t("voices.types.sprite"),
-    goblin: t("voices.types.goblin"),
-    dragon: t("voices.types.dragon"),
-    construct: t("voices.types.construct"),
-    imperial: t("voices.types.imperial"),
-    villain: t("voices.types.villain"),
-    pirate: t("voices.types.pirate"),
-    narrator: t("voices.types.narrator"),
-  };
-
-  function genderName(gender: string | undefined): string | null {
-    if (gender === "male") return t("voices.male");
-    if (gender === "female") return t("voices.female");
-    return null;
-  }
-
-  function groupName(group: VoiceGroup): string {
-    if (group.kind === "named") return characterName(group.id);
-    const base = group.race
-      ? raceName(group.race)
-      : (typeNames[group.archetype ?? ""] ?? titleCase(group.archetype ?? group.id));
-    const gender = genderName(group.gender);
-    return gender ? `${base} · ${gender}` : base;
-  }
 
   function changeText(value: string) {
     setOwnText(value);
@@ -301,8 +274,8 @@ export function VoicesPage() {
     const borrowed = catalog?.groups.find((g) => g.id === group.borrow);
     const usesBorrowed = borrowed && group.voices.every((voice) => voice.source !== "upload");
     return (
-      <Card key={group.id} className="gap-0 overflow-hidden py-0">
-        <CardHeader className="gap-0.5 border-b border-border/40 bg-secondary/20 px-4 py-3">
+      <Card key={group.id} className="gap-0 overflow-hidden rounded-xl border-border py-0">
+        <CardHeader className="gap-0.5 border-b border-border bg-muted/60 px-4 py-2.5">
           <CardTitle className="flex items-center justify-between gap-2 text-sm">
             <span>{name}</span>
             {catalog?.default === group.id && (
@@ -314,13 +287,13 @@ export function VoicesPage() {
               {t("voices.borrowed", { group: groupName(borrowed) })}
             </CardDescription>
           )}
-          {group.kind === "named" && group.speakers.length > 1 && (
+          {isCharacter(group) && group.speakers.length > 1 && (
             <CardDescription className="text-xs">
               {t("voices.speakers", { names: group.speakers.map(titleCase).join(", ") })}
             </CardDescription>
           )}
         </CardHeader>
-        <CardContent className="divide-y divide-border/30 px-0">
+        <CardContent className="divide-y divide-border px-0">
           {group.voices.map(voiceRow)}
           {group.next && (
             <div className="px-4 py-2">
@@ -350,48 +323,39 @@ export function VoicesPage() {
     groupsIn(groups, which).filter((group) => matchesSearch(group, groupName(group), search));
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 p-6 animate-fade-in-up">
-      <div>
-        <h1 className="font-display text-2xl font-bold text-foreground">{t("voices.title")}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{t("voices.description")}</p>
-      </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <MessageSquareText className="size-4 text-primary" />
-            {t("voices.testText")}
-          </CardTitle>
-          <CardDescription>{t("voices.testTextDescription")}</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-2">
-          <textarea
-            value={text}
-            onChange={(event) => changeText(event.target.value)}
-            placeholder={t("voices.testTextPlaceholder")}
-            rows={3}
-            maxLength={600}
-            className={cn(
-              "w-full resize-y rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none",
-              "placeholder:text-muted-foreground dark:bg-input/30",
-              "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
-            )}
-          />
-          <div className="flex items-center justify-between gap-3">
-            <p className="text-xs text-muted-foreground">{t("voices.uploadHint")}</p>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={ownText === null}
-              onClick={resetText}
-            >
-              <RotateCcw className="size-3.5" />
-              {t("voices.resetText")}
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+    <Page title={t("voices.title")} description={t("voices.description")}>
+      <Panel
+        title={t("voices.testText")}
+        description={t("voices.testTextDescription")}
+        icon={<MessageSquareText />}
+        actions={
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            className="text-muted-foreground"
+            disabled={ownText === null}
+            onClick={resetText}
+          >
+            <RotateCcw className="size-3.5" />
+            {t("voices.resetText")}
+          </Button>
+        }
+      >
+        <textarea
+          value={text}
+          onChange={(event) => changeText(event.target.value)}
+          placeholder={t("voices.testTextPlaceholder")}
+          aria-label={t("voices.testText")}
+          rows={2}
+          maxLength={600}
+          className={cn(
+            "w-full resize-y rounded-md border border-input bg-input/30 px-3 py-2 text-sm outline-none",
+            "placeholder:text-muted-foreground",
+            "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
+          )}
+        />
+      </Panel>
 
       {catalog && catalog.uploads.waiting > 0 && (
         <div className="flex items-start gap-2.5 rounded-lg border border-warning/40 bg-warning/5 px-4 py-3 text-sm">
@@ -414,8 +378,11 @@ export function VoicesPage() {
       )}
 
       {catalog && (
-        <Tabs value={section} onValueChange={(value) => setSection(value as VoiceSection)}>
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <Tabs
+          value={section}
+          onValueChange={(value) => setSection(value as VoiceSection | "speakers")}
+        >
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-1">
             <TabsList variant="line">
               {VOICE_SECTIONS.map((which) => (
                 <TabsTrigger key={which} value={which} className="gap-2">
@@ -423,19 +390,28 @@ export function VoicesPage() {
                   <span className="text-xs text-muted-foreground">{visible(which).length}</span>
                 </TabsTrigger>
               ))}
+              <TabsTrigger value="speakers" className="gap-2">
+                {t("speakers.tab")}
+              </TabsTrigger>
             </TabsList>
-            <div className="relative w-56">
-              <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder={t("voices.search")}
-                className="pl-8"
-              />
-            </div>
+            {section !== "speakers" && (
+              <div className="relative mb-1 w-56">
+                <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder={t("voices.search")}
+                  aria-label={t("voices.search")}
+                  className="h-8 pl-8"
+                />
+              </div>
+            )}
           </div>
           {VOICE_SECTIONS.map((which) => (
             <TabsContent key={which} value={which}>
+              {which === "races" && (
+                <p className="mb-3 text-xs text-muted-foreground">{t("voices.uploadHint")}</p>
+              )}
               {visible(which).length === 0 ? (
                 <p className="py-10 text-center text-sm text-muted-foreground">
                   {t("voices.empty")}
@@ -447,6 +423,9 @@ export function VoicesPage() {
               )}
             </TabsContent>
           ))}
+          <TabsContent value="speakers">
+            <SpeakerVoices catalog={catalog} />
+          </TabsContent>
         </Tabs>
       )}
 
@@ -457,6 +436,6 @@ export function VoicesPage() {
         className="hidden"
         onChange={fileChosen}
       />
-    </div>
+    </Page>
   );
 }

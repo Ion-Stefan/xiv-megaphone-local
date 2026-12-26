@@ -21,7 +21,7 @@ Current state, known problems and next steps: [STATUS.md](../STATUS.md).
 ### Frontend
 
 - [component-tree](frontend/component-tree.md) — React component hierarchy, routing, pages
-- [state-management](frontend/state-management.md) — Zustand, React Query, React Hook Form
+- [state-management](frontend/state-management.md) — Zustand, React Query, local form state
 - [i18n](frontend/i18n.md) — UI locale resolution, persistence, IPC, and supported languages
 
 ### Development

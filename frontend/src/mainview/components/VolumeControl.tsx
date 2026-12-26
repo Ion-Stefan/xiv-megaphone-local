@@ -15,8 +15,8 @@ export function VolumeControl() {
   const { volume, muted, setVolume, setMuted } = useStore();
 
   return (
-    <div className="rounded-md bg-secondary/40 px-3 py-2">
-      <div className="flex items-center gap-2">
+    <div>
+      <div className="flex items-center gap-2.5">
         <button
           type="button"
           onClick={() => setMuted(!muted)}

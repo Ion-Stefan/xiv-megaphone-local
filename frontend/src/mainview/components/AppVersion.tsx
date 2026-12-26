@@ -11,7 +11,7 @@ export function AppVersion() {
   if (!version) return null;
 
   return (
-    <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+    <span className="text-xs text-muted-foreground">
       v{version}
       {import.meta.env.DEV && "-dev"}
     </span>

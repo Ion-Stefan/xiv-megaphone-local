@@ -1,7 +1,8 @@
 import { useEffect, useRef } from "react";
 import { env } from "../../shared/env";
 import { createStream, streamAudio } from "../api";
-import { useStore } from "../store";
+import { lineFromRequest } from "../lib/lines";
+import { activePreset, useStore } from "../store";
 import { AudioScheduler } from "./audio-scheduler";
 import { StreamPlayer } from "./stream-player";
 import { registerTestPlayer } from "./test-voice";
@@ -34,10 +35,9 @@ export function AudioPlayer() {
         createStream,
         streamAudio,
         getAudioContext,
-        getSpeakingRate: () => {
-          const { presets, activePresetId } = useStore.getState();
-          return presets.find((preset) => preset.id === activePresetId)?.speakingRate ?? 1;
-        },
+        getSpeakingRate: () => activePreset(useStore.getState())?.speakingRate ?? 1,
+        // The Home page shows which voice each line got.
+        onAccepted: (jobId, stream) => useStore.getState().setLineVoice(jobId, stream.voice),
         getVolume: () => useStore.getState().volume,
         getMuted: () => useStore.getState().muted,
         subscribeAudioSettings: (listener) => useStore.subscribe(listener),
@@ -62,6 +62,7 @@ export function AudioPlayer() {
     registerTestPlayer(makePlayer());
 
     const removeCreateStream = window.electronAPI.createStream((request) => {
+      useStore.getState().addLine(lineFromRequest(request));
       scheduler.enqueue(request);
     });
     const removeCancelStream = window.electronAPI.cancelStream(({ scope }) => {

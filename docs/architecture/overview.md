@@ -21,7 +21,7 @@ server that runs on the same computer ([local-tts](../backend/local-tts.md)):
 | Styling | Tailwind CSS 4 + shadcn/ui (Radix primitives) |
 | State (client) | Zustand 5 |
 | State (server) | TanStack React Query 5 |
-| Forms | React Hook Form 7 + Zod 4 |
+| Validation of build-time settings | Zod 4 |
 | Icons | lucide-react |
 | Linter | Biome 2 |
 

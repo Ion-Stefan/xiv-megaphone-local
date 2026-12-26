@@ -24,17 +24,17 @@ Renderer (AudioPlayer)
 
 1. **FFXIV plugin** sends `IpcMessage` with type `"Say"` (dialogue line), `"Cancel"` (stop NPC playback), or `"Event"` (session lifecycle) over WebSocket
 2. **Main process** `TtsSocket` receives the message:
-   - `"Say"` → classifies game-world speech (`AddonTalk`, `AddonBattleTalk`, and `ChatType.NPCDialogue`/`NPCDialogueAnnouncements`) as `npc`; other `Chat` messages as `chat`; unsupported sources are dropped. It applies lexicon replacements to `Payload`, preserves `RawPayload` for cache identity, and forwards a `PlaybackRequest` via `PlaybackIpc.createStream()`. The IPC `Language` value is preserved in the TTS request.
+   - `"Say"` → classifies game-world speech (`AddonTalk`, `AddonBattleTalk`, and `ChatType.NPCDialogue`/`NPCDialogueAnnouncements`) as `npc`; other `Chat` messages as `chat`; unsupported sources are dropped. It rewrites `Payload` with the [dictionary](tts-client.md#the-dictionary) (keeping the game's wording in `PlaybackRequest.original` when that changed something), preserves `RawPayload` for cache identity, and forwards a `PlaybackRequest` via `PlaybackIpc.createStream()`. The IPC `Language` value is preserved in the TTS request.
    - `"Cancel"` → sends `CancelScopePayload` with `{ scope: "npc" }` via `PlaybackIpc.cancel()`; plugin cancellation never stops chat or flavor
     - `"Event"` → validates and forwards via `PlaybackIpc.sendDialogueEvent()`; the renderer uses `EventType` (`NpcDialogueSessionStarted` or `NpcDialogueSessionEnded`) as the session lifecycle discriminator and does not infer lifecycle from numeric `EventReason` values
-3. **Renderer** `AudioPlayer` component receives the IPC events and forwards them to `AudioScheduler`
+3. **Renderer** `AudioPlayer` component receives the IPC events, notes each line for the Home page's **Last spoken** list, and forwards them to `AudioScheduler`
 4. **AudioScheduler** applies class-specific policies:
     - **npc**: replaces any active NPC playback immediately, cancels active flavor, suppresses incoming flavor while active, and interrupts chat if active
    - **chat**: maintains a FIFO queue; active chat is interrupted during NPC dialogue sessions and resumed when the session ends; respects queue size (10) and age (30s) limits with up to 3 resume attempts
     - **flavor**: maintains a concurrent pool (default 3) using the oldest-first eviction strategy when at capacity; flavor is discarded during NPC playback or dialogue sessions
    - Dialogue session events (`NpcDialogueSessionStarted` and `NpcDialogueSessionEnded`) control chat suppression during NPC interactions
 5. **StreamPlayer** handles the actual audio lifecycle:
-   - `POST /tts/stream` with the line, its speaker metadata (`speaker`, `race`, `gender`, `bodyType`, …), the active preset's voice overrides and `speakingRate`. The server starts synthesising at once and answers with `{ streamId, gain, sampleRate }`.
+   - `POST /tts/stream` with the line, its speaker metadata (`speaker`, `race`, `gender`, `bodyType`, …), the active preset's voice overrides and `speakingRate`. The server starts synthesising at once and answers with `{ streamId, gain, sampleRate, voice }`; the player passes that answer on (`onAccepted`), which is how the Home page knows the voice of each line.
    - `GET /tts/stream/{id}?format=pcm` and reads raw 16-bit mono PCM via `ReadableStreamDefaultReader` while the server is still generating
    - Copies each piece into an `AudioBuffer` and schedules it on a shared `AudioContext` (44.1 kHz, created once at startup and kept running), exactly at the end of the piece before it. The first piece is scheduled as soon as 20 ms of audio has arrived, 10 ms ahead of the context clock; later pieces are gathered into 80 ms buffers.
    - A per-line `GainNode` applies the line's gain, the app volume and mute, and follows changes while the line plays

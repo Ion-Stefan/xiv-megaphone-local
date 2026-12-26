@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
 import { i18next, synchronizeRendererLanguage } from "@/lib/i18n";
 import { supportedLanguages } from "../../shared/i18n/resources";
 import type { SupportedLanguage } from "../../shared/i18n/types";
@@ -12,8 +11,8 @@ const languageNames: Record<SupportedLanguage, string> = {
   ja: "日本語",
 };
 
-export function LanguageSelector() {
-  const { t } = useTranslation();
+/** Picks the language of the app's own texts. The label is the caller's, tied by `id`. */
+export function LanguageSelector({ id }: { id?: string }) {
   const [changing, setChanging] = useState(false);
   const currentLanguage = (i18next.resolvedLanguage ?? "en") as SupportedLanguage;
 
@@ -27,22 +26,17 @@ export function LanguageSelector() {
   }
 
   return (
-    <div className="flex items-center gap-2">
-      <label htmlFor="language-selector" className="text-sm text-muted-foreground">
-        {t("common.language")}
-      </label>
-      <Select value={currentLanguage} onValueChange={handleChange} disabled={changing}>
-        <SelectTrigger id="language-selector" className="w-36">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {supportedLanguages.map((language) => (
-            <SelectItem key={language} value={language}>
-              {languageNames[language]}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
+    <Select value={currentLanguage} onValueChange={handleChange} disabled={changing}>
+      <SelectTrigger id={id} size="sm" className="w-36">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {supportedLanguages.map((language) => (
+          <SelectItem key={language} value={language}>
+            {languageNames[language]}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <title>XIV Megaphone</title>
+  <defs>
+    <linearGradient id="logo-tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#262b37"/>
+      <stop offset="1" stop-color="#0e1014"/>
+    </linearGradient>
+    <linearGradient id="logo-ink" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6d27a"/>
+      <stop offset="1" stop-color="#d9982c"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#logo-tile)"/><rect x="9" y="9" width="238" height="238" rx="55" fill="none" stroke="#fff" stroke-opacity=".09" stroke-width="2"/>
+  <g transform="translate(128 128) rotate(-12) translate(-132 -131)" fill="url(#logo-ink)" stroke="url(#logo-ink)" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M74 110 L146 74 V182 L74 146 Z" stroke-width="12"/>
+    <rect x="46" y="105" width="30" height="46" rx="10" stroke="none"/>
+    <path d="M94 160 L102 192" fill="none" stroke-width="16"/>
+    <path d="M172 104 A34 34 0 0 1 172 152" fill="none" stroke-width="12"/><path d="M190 80 A62 62 0 0 1 190 176" fill="none" stroke-width="12"/>
+  </g>
+</svg>

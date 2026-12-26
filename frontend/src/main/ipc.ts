@@ -10,6 +10,7 @@ import {
   setStartOnStartup,
   setVolume,
 } from "./config";
+import { loadDictionary, saveDictionary } from "./dictionary";
 import { getI18nState, setMainLanguage } from "./i18n";
 import {
   deletePreset,
@@ -75,6 +76,17 @@ export function registerIpcHandlers(
       return "default";
     }
     return id;
+  });
+  ipcMain.handle("getDictionary", () => loadDictionary());
+  ipcMain.handle("saveDictionary", (_, entries: unknown) => {
+    const saved = saveDictionary(entries);
+    // Takes effect with the next line from the game, without reconnecting.
+    ttsManager.updateDictionary(saved);
+    const win = getWindow();
+    if (win && !win.isDestroyed()) {
+      win.webContents.send("onDictionaryChanged", saved);
+    }
+    return saved;
   });
   ipcMain.handle("getConnectionState", () => ({
     status: ttsManager.getStatus(),

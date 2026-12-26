@@ -1,4 +1,5 @@
 import type { WebContents } from "electron";
+import type { DictionaryEntry } from "../shared/dictionary";
 import type { ConnectionStatus, Preset } from "../shared/types";
 import { TtsSocket } from "../tts-client/index";
 
@@ -9,6 +10,7 @@ export class TtsManager {
   private status: ConnectionStatus = "disconnected";
   private onChange: ConnectionChangeHandler;
   private webContents: WebContents | null = null;
+  private dictionary: DictionaryEntry[] = [];
 
   constructor(onChange: ConnectionChangeHandler) {
     this.onChange = onChange;
@@ -18,7 +20,7 @@ export class TtsManager {
     this.webContents = wc;
   }
 
-  connect(opts: { port: number; preset: Preset }) {
+  connect(opts: { port: number; preset: Preset; dictionary?: DictionaryEntry[] }) {
     if (this.status === "connected" || this.status === "connecting") return;
     // Checked before the status changes: failing here must not leave the manager
     // "connecting" forever, which would turn every later attempt into a no-op.
@@ -33,12 +35,12 @@ export class TtsManager {
     this.status = "connecting";
     this.onChange(this.status);
 
-    this.currentPreset = opts.preset;
-    this.currentPort = opts.port;
+    if (opts.dictionary) this.dictionary = opts.dictionary;
 
     this.socket = new TtsSocket({
       port: opts.port,
       preset: opts.preset,
+      dictionary: this.dictionary,
       webContents: this.webContents,
       onConnected: () => {
         this.status = "connected";
@@ -66,8 +68,12 @@ export class TtsManager {
   }
 
   updatePreset(preset: Preset) {
-    if (!this.socket) return;
-    this.currentPreset = preset;
-    this.socket.updatePreset(preset);
+    this.socket?.updatePreset(preset);
+  }
+
+  /** Kept also while there is no connection, for the next one. */
+  updateDictionary(dictionary: DictionaryEntry[]) {
+    this.dictionary = dictionary;
+    this.socket?.updateDictionary(dictionary);
   }
 }

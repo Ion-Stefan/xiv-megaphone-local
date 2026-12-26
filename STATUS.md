@@ -1,6 +1,7 @@
 # Project status
 
-Last updated on 2026-12-26, after children and teenagers got their own voices. This file records what
+Last updated on 2026-12-26, after the app's screens were made anew and the dictionary
+for mispronounced words was rebuilt. This file records what
 exists, what was checked and how, what is known to be wrong or unfinished, and what
 to do next. The user-facing guide is [README.md](README.md); the technical reference
 is under [docs/](docs/index.md).
@@ -27,10 +28,13 @@ game ── TextToTalk plugin ──ws──► desktop app (Electron) ──htt
 | Runs fully locally | Yes. No accounts, cloud database, telemetry or auto-update are left in the app. |
 | Distinct voices | 57 voice groups (117 voices). 55 groups are cloned from ElevenLabs recordings (111 clips); the 2 groups for children and teenagers (6 voices) are made on this computer from six of those recordings. No stand-ins are left. |
 | Children and teenagers | Get their own voices since 2026-12-26 (before, the game's "Youth" body type was not recognised and they spoke as adults). Measured, **not yet confirmed by ear.** |
+| Recordings of your own for named speakers | `voices/custom/<name>.wav` wins over the roster and the rules for that speaker since 2026-12-26, and a title in front of a name is understood. On the reference machine 23 roster characters and 67 further named speakers use the owner's own recordings, which are not in this repository. Measured, **not yet confirmed by ear.** |
 | Even volume, one take per line | Implemented and measured. **Not yet confirmed by ear.** |
 | Party chat | App and server handle it. **Needs one setting in TextToTalk; not yet seen with real party chat.** |
+| The app's screens | Made anew on 2026-12-26: Home (status, sound, the lines spoken last), Voices, Dictionary, Settings, in one dark theme with the system's own fonts. All pages were looked at as screenshots and opened in the built app. **Not yet used by hand by the user.** |
+| Dictionary (respelling words the voices get wrong) | Works since 2026-12-26: one list for the whole app, a word is clicked in a spoken line or added on the Dictionary page, and the change applies from the next line. Checked end to end in the built app (see "What was checked"). **Whether a respelling sounds right has to be judged by ear, word by word.** |
 | Voices page (browse, test, upload) | Implemented, checked inside the running app. **File picker not clicked by hand; full-quality step for uploads has never run.** |
-| Automated tests | Speech server 80, app 105, all passing. Linter clean. |
+| Automated tests | Speech server 85, app 145, all passing. Linter clean. |
 
 Start the speech server and the app with `Start XIV Megaphone.cmd` in the installed
 folder (see "Running it").
@@ -79,10 +83,33 @@ folder (see "Running it").
 - **Connection to the game**: tries both `127.0.0.1` and `[::1]` (TextToTalk listens
   on one of them only); a start-up race that left the app "connecting" forever was
   fixed.
+- **The screens were made anew** (2026-12-26). The preset list and the tabbed preset
+  editor are gone; the app opens on **Home**: state of the game link and the speech
+  engine, volume, speaking speed, and **Last spoken**, the most recent 60 lines with
+  speaker, voice and time, each replayable. **Settings** holds language, start with
+  Windows, the port, and the profiles (what used to be presets: speaking speed and
+  the voices chosen for speakers; "Default" can now be changed like any other).
+  One theme in `index.css`, with the system's fonts: the app used to fetch its fonts
+  from Google at every start, the only request it made to the internet.
+- **Dictionary**: one list of words and how to say them, for the whole app
+  (`dictionary.json` in the app's data folder). Clicking a word in a spoken line
+  opens a dialog that speaks the sentence with and without the new spelling in that
+  line's voice; the **Dictionary** page adds, edits, switches off and removes words
+  and previews a sentence. A word is found whatever its capitals and apostrophes and
+  is left alone inside longer words unless set otherwise; a line is rewritten in one
+  pass in the main process (`shared/dictionary.ts`) before it goes to the speech
+  server. It replaces the per-preset "lexicon", which could not be used: it sat in
+  the preset editor, the only preset ("Default") was read-only there, and it matched
+  exact capitals only. Entries of old lexicons are taken over once.
+- **Logo**: a new one since 2026-12-26, a gold megaphone on a dark tile, drawn by
+  `scripts/make-icons.mjs`, which also writes the window, program and tray icons
+  (the tray icon is grey and without sound waves while the game is not connected).
+  The mascot of the original app is no longer used anywhere.
 - **Sidebar** shows whether the speech engine is ready.
 - **Voices page** (`/voices`): all voices in three tabs (races, other voices,
   characters), an editable test sentence with a default and a reset, play per voice,
-  replace with a file, restore, add a voice to a pool. English, German, French and
+  replace with a file, restore, add a voice to a pool, and a fourth tab, **Who speaks
+  how**, for the voices chosen for named speakers. English, German, French and
   Japanese.
 - **Tools**: `scripts/package-win.sh` builds the Windows app from WSL and writes a
   launcher; `scripts/fake-game.mjs` stands in for the game (`--party` sends party
@@ -109,6 +136,14 @@ folder (see "Running it").
   `lalafell_m_3` ×1.10, `miqote_f_1` ×1.08 and `graha_1` ×1.10; girls from `aura_f_1`
   ×1.10, `ryne_1` ×1.10 and `lalafell_f_1` ×1.15. They were chosen by measurement out
   of 23 variants (see "Known problems", 2).
+- A recording of your own for one speaker goes into `voices/custom/<name>.wav` with
+  what is said in `<name>.txt` (the name in lower case, as the game shows it). Since
+  2026-12-26 it wins over a roster character and over a rule for the same name, and
+  "Count Edmont de Fortemps" or "Archbishop Thordan VII" find `edmont` and `thordan`.
+  A recording for a roster character goes in through the Voices page, or as
+  `voices/uploads/<voice id>.wav`. Either needs `tools/encode_voices.py` (server
+  stopped) for full quality. A clip of 12–15 s made of two or three calm lines at the
+  speaker's usual pitch worked best; a shouted line in the clip is to be avoided.
 
 ## Running it
 
@@ -128,8 +163,11 @@ and [docs/development/setup.md](docs/development/setup.md).
 
 | Check | Result |
 |-------|--------|
-| Unit tests | Server: 80 pass (`.venv/bin/python -m unittest discover tests`). App: 105 pass (`npm test`), last run before the children's voices; the app was not changed for them. |
+| Unit tests | Server: 85 pass (`.venv/bin/python -m unittest discover tests`). App: 145 pass (`npm test`). Both run on 2026-12-26 after the last change. |
 | Lint | Biome clean. |
+| Dictionary, end to end, 2026-12-26 | The built Windows app was started a second time with a profile and a port of its own, silent, next to a script standing in for the game; its window was driven through the debugging port and the text sent to the speech server was recorded. "…in Coerthas." went out unchanged; after clicking the word in **Last spoken**, typing "Koh-er-thas" and saving, the same line went out as "…in Koh-er-thas.", with nothing restarted. "COERTHAS" was rewritten too, "Coerthasian" was left alone, "Y’shtola" with a curly apostrophe matched an entry typed with a straight one, and a switched-off entry changed nothing. **Hear your spelling** sent only the sentence holding the word, in the line's voice. |
+| Installed build, 2026-12-26 | The build that passed the end-to-end run was copied to the install folder of the reference machine and started; its files were compared with the tested build (identical), and the settings from before were still there. |
+| The new screens, 2026-12-26 | Each page was rendered from the development server with stand-in data and looked at as a screenshot: Home (with and without lines), the word dialog, Dictionary (with a sentence preview), Voices (with the tab **Who speaks how**), Settings (with two profiles), and Home in German and the Dictionary in Japanese. In the built app all pages opened and the font files fetched from the internet were counted: none. |
 | Real game, NPC dialogue | Lines arrive and are spoken; the user confirmed "all works". |
 | First audio, game running | 40 characters 100–170 ms, 75: 130–170 ms, 155: 180–200 ms, 275: 230–260 ms. |
 | Loudness after the fix | Seven game lines in four voices: −20.8 to −22.1 LUFS (target −21). Before: up to 11 dB apart. |
@@ -137,6 +175,7 @@ and [docs/development/setup.md](docs/development/setup.md).
 | Upload on the live server | A clip replaced a stand-in voice and spoke at once; a non-audio file and an unknown voice were refused with a reason. |
 | The 48 newest voice clips, after encoding | Each spoke a 102-character line through the server: first audio 97 ms median (129 ms at most), 6.1–11.1 s long, −22.8 to −19.8 LUFS. All 117 voices report `clip` and `full`. |
 | Children's voices, 2026-12-26 | Six lines sent the way the game sends them: Honoroit and Chalberon (Elezen, `Youth`) now get `child_m_3` and `child_m_1`, a `Youth` girl `child_f_3`, an adult and an elder their usual voices; first audio 85–132 ms. Pitch of the six voices over 24 lines: 201–374 Hz (median per line); the adult voice Honoroit had before: 133–187 Hz on the same lines. Transcribed with Whisper: 4 long and 6 very short lines per voice, every word right except "Rosehouse" written as "Rose House"; short lines 0.3–1.8 s long, none ran on. |
+| Voices from own recordings, 2026-12-26 | 95 recordings were installed. Each spoke one or two test lines, which were transcribed with Whisper and compared with the recording by pitch and by the model's own speaker comparison. 46 of them (the main cast, every voice with a doubtful first result and every voice with effects on it) then spoke 8 lines each. Five were taken out (problem 28); three were rebuilt from other lines and tested again. The 41 that were kept: 328 lines, none garbled or cut short, 23 of 6,068 words transcribed differently (most for one high sing-song voice, 5 of 148); pitch 0.87–1.11 times the recording's; likeness 0.50–0.76, median 0.64; each closest to its own recording among all 90, except one that was closer to another woman's in 5 of 8 lines. The other 49: every word right and closest to their own recording, on one or two lines each. Six speakers were asked for by the names the game shows (with titles and family names) and got their recordings; the five that were taken out got their designed voices again. |
 | Party chat through the server | Two simulated party lines were spoken in the expected voices at −21.4 and −21.6 LUFS. |
 | Resource use | See "What it takes while playing" in [docs/backend/local-tts.md](docs/backend/local-tts.md). |
 
@@ -151,6 +190,15 @@ and [docs/development/setup.md](docs/development/setup.md).
 - **How the six children's voices sound.** They were chosen by pitch, steadiness and
   transcription, not by ear. Whether the boys sound like boys and not like girls or
   small men has to be heard.
+- **How the voices made from own recordings sound.** Words, pitch and likeness to the
+  recording were measured; whether each is recognisably the speaker has to be heard.
+- **The new screens in daily use.** They were looked at as pictures and driven by a
+  script; nobody has used them by hand yet, and the built app's window was not
+  looked at (it starts hidden in the tray, so the script could not take pictures).
+- **How respelled words sound.** That a line is rewritten was checked; which spelling
+  makes a given name come out right has to be found by ear.
+- **The German, French and Japanese texts** of the new screens are translations that
+  no native speaker has read.
 - **Real party chat** from the game (only simulated messages).
 - **The file picker** on the Voices page (upload was exercised through the same
   server call, not by clicking through the dialog).
@@ -198,6 +246,22 @@ and [docs/development/setup.md](docs/development/setup.md).
    because the choice is a hash of the name over the number of voices.
 5. **A test line from the Voices page can overlap game dialogue**: it uses its own
    player and is not queued with game lines.
+28. **A recording with heavy effects on the voice does not copy well.** Five
+    recordings of creature voices (layered or shifted pitch, echo) gave unreliable
+    voices and were taken out again: in 8 test lines each, one voice garbled 3 lines,
+    two cut a line short or garbled one, one spoke at half speed (10–12 s for a line
+    others say in 5–6 s) and one changed pitch from take to take (118–394 Hz). Clean
+    recordings did not do this (see "What was checked"). Lightly masked voices and
+    very high ones (up to 455 Hz) were fine. For such a speaker use a clean recording
+    or a designed voice.
+29. **A recording for a name is used wherever that name speaks**, also where the
+    story gives the name to someone else or the speaker's voice changes later. To
+    undo one: delete `voices/custom/<name>.wav` and `<name>.txt` and restart the
+    server, or use **Restore the original** on the Voices page for a roster character.
+30. **The lower a copy's likeness to its recording, the less it sounds like the
+    speaker.** Most own recordings scored 0.55–0.80 on the model's own speaker
+    comparison (1 = same clip); a few minor speakers 0.50–0.55. Choosing the two lines
+    closest to the speaker's usual voice raised one from 0.46 to 0.59.
 
 ### Speech
 
@@ -238,11 +302,23 @@ and [docs/development/setup.md](docs/development/setup.md).
     installer. `scripts/package-win.sh` assembles an unpacked app instead; the
     launcher it writes contains the WSL distribution name and server path of the
     machine it ran on.
-19. **TypeScript reports 20 errors** (4 in the renderer project, 16 in the main
-    project). All are inherited from the original app or of the same kinds
-    (missing Node types in shared files, preload typing); the build does not
-    type-check and is not affected.
+19. **TypeScript reports 4 errors**, all in the renderer project and inherited from
+    the original app (missing Node types in `shared/env.ts`, one test's typing);
+    the main project has none since the preload was typed. The build does not
+    type-check and is not affected. `npx tsc -p .` checks nothing: use
+    `-p tsconfig.web.json` and `-p tsconfig.node.json`.
 20. **No component tests** for the React pages (no DOM test environment is set up).
+    The rules behind them are tested (`shared/dictionary.ts`, `lib/lines.ts`,
+    `lib/voices.ts`); the pages themselves were checked by screenshot and by the
+    end-to-end run described above.
+31. **The dictionary changes spelling, nothing else.** There is no way to give
+    sounds directly (phonemes) or to move the stress; the model reads the new
+    spelling as English. Some names may need several tries, and a few may not come
+    out right with any spelling.
+32. **A test from the word dialog or the Dictionary page can overlap game dialogue**,
+    like a test line from the Voices page (problem 5).
+33. **Last spoken is not kept**: the list holds the 60 newest lines and is empty
+    again after the app is restarted.
 
 ### Game plugin (TextToTalk)
 
@@ -277,7 +353,11 @@ and [docs/development/setup.md](docs/development/setup.md).
     is known: do not stop and start the server repeatedly while the game runs, and
     encode voices with the game closed.
 27. **Graphics memory is nearly full with the game running**: 3.2 GB for the server
-    plus 3.4–4.2 GB for the game on an 8 GB card.
+    plus 3.4–4.2 GB for the game on an 8 GB card. The server's share grows with use:
+    3.2 GB after a start, 4.5 GB after about 450 test lines in 95 voices on
+    2026-12-26 (memory PyTorch keeps for reuse; a prepared voice itself is 2.9 MB,
+    and at most 48 are kept). A restart brings it back to 3.2 GB. Whether it grows as
+    far in normal play was not measured.
 
 ## What to do next
 
@@ -292,20 +372,27 @@ In rough order of value:
    construct, imperial, villain, pirate, narrator) on the Voices page and regenerate
    any that do not fit; `tools/voice_worksheet.py` lists roster voices without a
    recording, and a replacement goes in through **Replace with a file**.
-4. **Listen to the children's voices** (Voices page, under "Children"; or any
+4. **Try the dictionary in game**: when a name comes out wrong, click it under
+   **Last spoken** on the Home page and find the spelling that sounds right
+   (problem 31 describes the limits).
+5. **Listen to the children's voices** (Voices page, under "Children"; or any
    child or teenager in game) and adjust the ones that do not fit (problem 2).
-5. **Make uploaded voices reach full quality by themselves** (problem 3): free the
+   The same for voices made from own recordings (problems 28–30).
+6. **Make uploaded voices reach full quality by themselves** (problem 3): free the
    model's graphics memory while the encoder runs, or lower what the encoder needs.
-6. **Give memory back to Windows**: the `.wslconfig` change in problem 25.
-7. **Restrict who may call the server** (problem 14).
-8. **Limit the disk cache** (problem 15) and write `tools/fetch_models.py`
+7. **Give memory back to Windows**: the `.wslconfig` change in problem 25.
+8. **Restrict who may call the server** (problem 14).
+9. **Limit the disk cache** (problem 15) and write `tools/fetch_models.py`
    (problem 16).
-9. **Shorter first audio for long lines**: feed the text to the model in one pass
+10. **Shorter first audio for long lines**: feed the text to the model in one pass
    instead of token by token (`LeanLM.feed`). Only worth doing if the delay starts to
    matter.
-9. **A proper installer** and a way to start the server without a console window.
-10. **Measure the effect on frame rate** during generation.
-11. **Clean up** unused leftovers on the development machine:
+11. **Give graphics memory back when idle** (problem 27), for example by releasing
+    PyTorch's unused blocks after a quiet minute, and measure what that costs on the
+    next line.
+12. **A proper installer** and a way to start the server without a console window.
+13. **Measure the effect on frame rate** during generation.
+14. **Clean up** unused leftovers on the development machine:
     `svc/local-tts/models/zonos3/gguf` (1.1 GB) and `svc/local-tts/vendor/zonos3`
     (0.2 GB), neither of which is used or part of this repository.
 
@@ -317,7 +404,7 @@ In rough order of value:
 | `svc/local-tts/.venv/` | Built locally | `pip install -r requirements.txt` |
 | `svc/local-tts/cache/` | Generated | Rebuilt on first start (slower first start) |
 | `svc/local-tts/voices/audio/manifest.json` | Holds the ElevenLabs workspace id and signed preview links | Only needed to re-download previews; the recordings themselves are in the repository |
-| `svc/local-tts/voices/uploads/`, `voices/custom/` | Personal recordings | Uploaded from the Voices page |
+| `svc/local-tts/voices/uploads/`, `voices/custom/` (and what is encoded from them) | Personal recordings | Uploaded from the Voices page, or put there by hand |
 | `frontend/node_modules/`, `frontend/build/`, `frontend/out/` | Installed or built | `npm ci`, `npm run build`, `scripts/package-win.sh` |
 
 The ElevenLabs recordings in `svc/local-tts/voices/audio` (and their encoded form)

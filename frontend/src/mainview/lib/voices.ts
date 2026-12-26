@@ -5,8 +5,13 @@ export type VoiceSection = "races" | "others" | "characters";
 
 export const VOICE_SECTIONS: VoiceSection[] = ["races", "others", "characters"];
 
+/** A voice that belongs to one character: from the roster, or a recording of your own for a speaker. */
+export function isCharacter(group: VoiceGroup): boolean {
+  return group.kind === "named" || group.kind === "custom";
+}
+
 export function sectionOf(group: VoiceGroup): VoiceSection {
-  if (group.kind === "named") return "characters";
+  if (isCharacter(group)) return "characters";
   return group.race ? "races" : "others";
 }
 

@@ -1,6 +1,7 @@
 import type { WebContents } from "electron";
 import { describe, expect, it, vi } from "vitest";
 import type WebSocket from "ws";
+import { type DictionaryEntry, newEntry } from "../../shared/dictionary";
 import type { PlaybackRequest } from "../../shared/playback";
 
 // The socket itself is not under test here: it never connects.
@@ -12,7 +13,10 @@ vi.mock("ws", () => ({
 
 import { TtsSocket } from "./tts-socket";
 
-function socketWith(voiceOverrides: Record<string, string> = {}) {
+function socketWith(
+  voiceOverrides: Record<string, string> = {},
+  dictionary: DictionaryEntry[] = [],
+) {
   const sent: Array<[string, unknown]> = [];
   const webContents = {
     isDestroyed: () => false,
@@ -21,13 +25,14 @@ function socketWith(voiceOverrides: Record<string, string> = {}) {
   const socket = new TtsSocket({
     port: 57575,
     preset: { id: "p", name: "Default", speakingRate: 1.25, voiceOverrides },
+    dictionary,
     webContents,
   });
   const receive = (message: object) =>
     (socket as unknown as { _onMessage(data: WebSocket.Data): void })._onMessage(
       JSON.stringify(message),
     );
-  return { sent, receive };
+  return { sent, receive, socket };
 }
 
 /** What TextToTalk sends for a line of party chat (its Websocket backend). */
@@ -95,5 +100,33 @@ describe("TtsSocket", () => {
     expect((sent[0][1] as PlaybackRequest).tts.voiceOverrides).toEqual({
       "mina kupopo": "moogle_1",
     });
+  });
+
+  it("rewrites a line with the dictionary and keeps what the game wrote", () => {
+    const { sent, receive } = socketWith({}, [newEntry("Coerthas", "Ko-er-thass", "1")]);
+    receive({ ...partyChat, Source: "AddonTalk", ChatType: null, Payload: "Welcome to Coerthas." });
+
+    const request = sent[0][1] as PlaybackRequest;
+    expect(request.tts.text).toBe("Welcome to Ko-er-thass.");
+    expect(request.original).toBe("Welcome to Coerthas.");
+  });
+
+  it("leaves a line the dictionary does not touch as it is", () => {
+    const { sent, receive } = socketWith({}, [newEntry("Coerthas", "Ko-er-thass", "1")]);
+    receive(partyChat);
+
+    const request = sent[0][1] as PlaybackRequest;
+    expect(request.tts.text).toBe(partyChat.Payload);
+    expect(request.original).toBeUndefined();
+  });
+
+  it("uses a changed dictionary from the next line on", () => {
+    const { sent, receive, socket } = socketWith();
+    receive({ ...partyChat, Payload: "To Ul'dah!" });
+    socket.updateDictionary([newEntry("Ul'dah", "Ool-dah", "1")]);
+    receive({ ...partyChat, Payload: "To Ul'dah!" });
+
+    expect((sent[0][1] as PlaybackRequest).tts.text).toBe("To Ul'dah!");
+    expect((sent[1][1] as PlaybackRequest).tts.text).toBe("To Ool-dah!");
   });
 });

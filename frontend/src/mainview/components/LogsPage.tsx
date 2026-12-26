@@ -58,10 +58,12 @@ export function LogsPage() {
   ];
 
   return (
-    <div className="flex flex-col h-full animate-fade-in-up">
-      <div className="flex items-center justify-between px-6 py-4 border-b border-border/40 shrink-0">
+    <div className="flex h-full flex-col animate-rise">
+      <div className="flex shrink-0 items-center justify-between border-b border-border px-8 pb-4 pt-8">
         <div>
-          <h1 className="font-display text-2xl font-bold text-foreground">{t("logs.title")}</h1>
+          <h1 className="font-display text-[26px] font-semibold leading-tight text-foreground">
+            {t("logs.title")}
+          </h1>
           <p className="text-xs text-muted-foreground mt-0.5">
             {t("logs.entry", { count: filteredLogs.length })}
           </p>
@@ -87,7 +89,7 @@ export function LogsPage() {
         </div>
       </div>
 
-      <div className="flex items-center gap-2 px-6 py-3 border-b border-border/30 shrink-0">
+      <div className="flex shrink-0 items-center gap-2 border-b border-border px-8 py-3">
         <div className="relative flex-1 max-w-xs">
           <Search className="absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
           <Input
@@ -131,11 +133,11 @@ export function LogsPage() {
                 <div
                   key={`${line.timestamp}-${line.message}`}
                   className={cn(
-                    "flex gap-3 px-6 py-1.5 border-l-2 transition-colors hover:bg-secondary/20",
+                    "flex gap-3 border-l-2 px-8 py-1.5 transition-colors hover:bg-accent/40",
                     config.border,
                   )}
                 >
-                  <span className="shrink-0 text-muted-foreground/50 w-16">
+                  <span className="w-20 shrink-0 text-muted-foreground/70">
                     {line.timestamp ? new Date(line.timestamp).toLocaleTimeString() : ""}
                   </span>
                   <span className={cn("shrink-0 w-10 font-semibold text-right", config.color)}>

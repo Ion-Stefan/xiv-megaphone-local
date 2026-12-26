@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { app, BrowserWindow, Menu, nativeImage, Tray } from "electron";
 import SquirrelStartup from "electron-squirrel-startup";
-import appIcon from "../../art-assets/icon-wake-256.png?asset";
+import appIcon from "../../art-assets/logo-256.png?asset";
 import type { ConnectionStatus } from "../shared/types";
 import { getStartOnStartup, setStartOnStartup } from "./config";
 import { initializeMainI18n, translate } from "./i18n";
@@ -86,7 +86,7 @@ function getTrayImage(status: ConnectionStatus) {
 
 function buildTrayMenu(status: ConnectionStatus) {
   return Menu.buildFromTemplate([
-    { label: translate("common.changePreset"), click: () => openMainWindow() },
+    { label: translate("app.openWindow"), click: () => openMainWindow() },
     { type: "separator" },
     {
       label: translate("settings.disconnect"),
@@ -141,6 +141,7 @@ function openMainWindow() {
 async function reconnect() {
   const { getPort } = await import("./config");
   const { loadPresets, getActivePresetId } = await import("./presets");
+  const { loadDictionary } = await import("./dictionary");
   const port = await getPort();
   const presets = loadPresets();
   const activeId = getActivePresetId();
@@ -149,7 +150,7 @@ async function reconnect() {
     console.warn("Reconnect skipped: no presets available.");
     return;
   }
-  ttsManager?.connect({ port, preset: active });
+  ttsManager?.connect({ port, preset: active, dictionary: loadDictionary() });
 }
 
 app.whenReady().then(async () => {

@@ -1,7 +1,7 @@
 <div align="center">
   <h1>XIV Megaphone — local edition</h1>
 
-  <img src="frontend/art-assets/icon-wake-256.png" alt="Megaphone" width="128" />
+  <img src="frontend/art-assets/logo-256.png" alt="XIV Megaphone" width="128" />
 
 ### Hear the story you've been reading — generated on your own PC.
 
@@ -15,6 +15,9 @@ its cloud service with a speech model that runs on your own graphics card.
 - No account, no sign-in, no credits, no telemetry, no auto-update
 - The app talks to one address only: the speech server on `127.0.0.1`
 - A different voice per race and gender, with separate entries for named characters
+- A dictionary for the words the voices get wrong: click the word, type how it sounds
+
+![The Home page: what is running, and the lines spoken last](screenshots/megaphone-home.png)
 
 ## What you need
 
@@ -55,8 +58,8 @@ TextToTalk decides which chat channels are read out, and only NPC dialogue is ti
 by default. In its settings open **Channel Settings** and tick **Party** (and
 **Cross-world Party**). Each party member then speaks in a voice of their own,
 chosen by their character's race and gender, and always the same one for the same
-player. To give a friend a particular voice, add their character name as a voice
-override in your preset.
+player. To give a friend a particular voice, add their character name under
+**Voices → Who speaks how**.
 
 ## Make it your own
 
@@ -66,7 +69,7 @@ The **Voices** page lists every voice: one group per race and gender, further gr
 for elders, children, moogles and other creatures, and one per named character.
 
 - Type a sentence into **Test text** (or keep the default) and press play on any voice
-  to hear it, at your preset's speaking rate.
+  to hear it, at your speaking speed.
 - **Replace with a file** gives a voice the sound of a recording of yours: a WAV, MP3,
   FLAC or OGG file with 5 to 20 seconds of one person speaking clearly. The voice
   works right away in a quick version; the full-quality version is prepared
@@ -74,22 +77,44 @@ for elders, children, moogles and other creatures, and one per named character.
   game is using. **Restore the original** undoes it.
 - **Add a voice** puts one more voice into a race's pool, for more variety among NPCs.
 
-Create a preset to give individual characters a different voice. The voice can be a
-group such as `lalafell_m` or `thancred`, or a single variant such as `hyur_f_2`,
-as shown under each voice on the Voices page.
+To decide yourself who speaks with which voice, open the tab **Who speaks how** on
+the Voices page: type a name as the game shows it, pick a voice, and that speaker has
+it from the next line on. The names `male`, `female` and `default` stand for everyone
+without a voice of their own.
 
-![Custom voice assignment for Alphinaud](screenshots/megaphone-voice-override.png)
+![Voices chosen for two speakers](screenshots/megaphone-speakers.png)
 
 ### Pronunciation
 
-Use the lexicon to teach Megaphone how to pronounce your Warrior of Light's name.
+The voices read English, and the game is full of names that are not: when one comes
+out wrong, give it a spelling that sounds right.
 
-![Custom pronunciation entries in the lexicon](screenshots/megaphone-lexicon.png)
+- On the **Home** page, **Last spoken** lists the lines as they are spoken. Click the
+  word that sounded wrong, type how it should sound (`Koh-er-thas` for `Coerthas`),
+  listen to both versions in the voice of that line, and save.
+- The **Dictionary** page lists every word, lets you add, change, switch off and
+  remove them, and shows and speaks what the dictionary makes of a sentence you type.
+
+![A word from a spoken line gets a new spelling](screenshots/megaphone-word.png)
+
+The game's text on screen does not change, only what the voices are given. A word
+is found whatever its capital letters and with any kind of apostrophe, and is left
+alone inside a longer word (both can be changed per word). A change applies from the
+next line the game sends; nothing has to be restarted.
+
+![The dictionary](screenshots/megaphone-dictionary.png)
 
 ### Speed and volume
 
-Each preset has a speaking rate; the model itself speaks faster or slower, so the
-pitch stays natural. The sidebar slider sets the volume.
+**Speaking speed** on the Home page makes all voices faster or slower; the model
+itself speaks at that pace, so the pitch stays natural. The slider in the sidebar
+sets the volume.
+
+### Profiles
+
+A profile keeps the speaking speed and the voices you chose for speakers; make more
+than one under **Settings** and switch between them there or on the Home page. The
+dictionary is the same in every profile.
 
 ## FAQ
 
