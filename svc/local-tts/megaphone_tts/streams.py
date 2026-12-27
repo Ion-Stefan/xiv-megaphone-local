@@ -323,8 +323,9 @@ class Synthesizer:
             stamp = int(voice.path.stat().st_mtime)
         except OSError:
             stamp = 0
-        # "take3": lines are one take, levelled to a loudness target; older renderings are not reused.
-        raw = f"take3|{self.engine.name}|{self.sr}|{voice.path}|{stamp}|{speed:.2f}|{language}|{text}"
+        # "take4": a line can no longer end at a pause inside it; older renderings, some of
+        # them cut short, are not reused.
+        raw = f"take4|{self.engine.name}|{self.sr}|{voice.path}|{stamp}|{speed:.2f}|{language}|{text}"
         return hashlib.sha1(raw.encode("utf-8")).hexdigest()
 
     def submit(self, units: list[str], voice: Voice, speed: float = 1.0, language: str = "en") -> Line:

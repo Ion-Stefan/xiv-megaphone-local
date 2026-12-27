@@ -33,6 +33,7 @@ import bisect
 import hashlib
 import json
 import logging
+import re
 import threading
 import time
 from collections import OrderedDict
@@ -57,6 +58,9 @@ log = logging.getLogger("megaphone.zonos3")
 #: "15 bytes per second overall" would otherwise make the words themselves race.
 SPEECH_RATE = 13.0
 RATE_OVERHEAD = 0.5
+#: Bytes of letters per second that no voice reaches at normal speed: a line that
+#: ends sooner than this allows was cut short (see `_least_frames`).
+LEAST_RATE = 20.0
 #: The reference decoder is causal except for the overlap-add tail of its
 #: inverse STFT: the last ~1,100 samples of a slice change once the next
 #: frame is known. They are held back until then.
@@ -302,6 +306,17 @@ class Zonos3Engine(Engine):
         except Exception:  # normalisation is a nicety; never fail a line over it
             log.debug("text normalisation failed", exc_info=True)
         return self.tok.encode(text, add_special_tokens=False).ids
+
+    def _least_frames(self, text: str, speed: float) -> int:
+        """Frames below which `text` cannot have been spoken in full.
+
+        The model now and then takes a pause inside a line, mostly at "...", for its
+        end, and the rest was lost (measured: 3 of 96 lines with dots, 1 of 211
+        without). It is not allowed to end the audio before this many frames.
+        Lines spoken in full never went above 16 bytes per second at normal speed.
+        """
+        spoken = len(re.sub(r"[^\w\s]", "", text).encode("utf-8"))
+        return int(self.frame_rate * spoken / (LEAST_RATE * max(1.0, speed)))
 
     def _speaking_rate(self, speed: float, nbytes: int) -> float | None:
         """Value of the model's speaking-rate condition for `nbytes` of text at `speed`."""
@@ -556,12 +571,14 @@ class Zonos3Engine(Engine):
             if budget < k + 2:
                 raise ValueError("text unit too long for the model's context")
             prompt = torch.cat([lm.embed_text([*ids, self.eos_token]), self.prefill_embeds])
+            least = min(self._least_frames(text, speed), budget)
             delayed = np.empty((pre + budget + k - 1, k), dtype=np.int64)
             delayed[:pre] = self.prefill.numpy()
             attempt = 0
             while True:
                 lm.feed(prompt)
                 lm.start(self.prefill[-1], None if seed is None else seed + attempt)
+                lm.allow_end(least <= 0)
                 gen = 0                       # generated (delayed) frames so far
                 end: int | None = None        # real frame index where the audio ends
                 emitted = pre * hop           # the silence the prompt ends with is not played
@@ -573,7 +590,11 @@ class Zonos3Engine(Engine):
                 while True:
                     need = min(target + (k - 1) - pre - gen, budget + (k - 1) - gen)
                     if need > 0:
-                        lm.generate(need)
+                        barred = min(max(least - gen, 0), need)     # frames that may not end the audio
+                        lm.generate(barred)
+                        if 0 < barred and gen + barred >= least:
+                            lm.allow_end(True)
+                        lm.generate(need - barred)
                         new = lm.read(gen, gen + need).numpy()
                         delayed[pre + gen : pre + gen + need] = new
                         hits = np.argwhere(new == lm.eos_id)

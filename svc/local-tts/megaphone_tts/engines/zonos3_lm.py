@@ -514,6 +514,14 @@ class LeanLM:
             self.uniform.uniform_()
 
     @torch.no_grad()
+    def allow_end(self, allowed: bool) -> None:
+        """Whether the model may end the audio from the next frame on.
+
+        Changes the vocabulary mask in place: the captured graphs read it at every step.
+        """
+        self.never[self.eos_id] = not allowed
+
+    @torch.no_grad()
     def generate(self, steps: int) -> None:
         """Queues `steps` frames. Returns immediately on GPU; `read` waits for them."""
         if self.graph_gen is not None:

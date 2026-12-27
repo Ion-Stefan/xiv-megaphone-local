@@ -141,6 +141,12 @@ condition counts a clip's lead-in and tail as well, so the server converts the
 requested speed with the length of the text in mind; otherwise short lines race. At
 1.0× no condition is set and the voice keeps its own pace.
 
+The model now and then takes a pause inside a line, mostly at "...", for the line's
+end. It is therefore not allowed to end the audio before a length no voice could speak
+the text in (20 bytes of letters per second at normal speed, `LEAST_RATE` in
+`engines/zonos3.py`). An end that comes too early but after that length still gets
+through.
+
 Finished lines are cached (memory and `cache/`), so a repeated line starts in a few
 milliseconds.
 

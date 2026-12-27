@@ -34,7 +34,7 @@ game ── TextToTalk plugin ──ws──► desktop app (Electron) ──htt
 | The app's screens | Made anew on 2026-12-26: Home (status, sound, the lines spoken last), Voices, Dictionary, Settings, in one dark theme with the system's own fonts. All pages were looked at as screenshots and opened in the built app. **Not yet used by hand by the user.** |
 | Dictionary (respelling words the voices get wrong) | Works since 2026-12-26: one list for the whole app, a word is clicked in a spoken line or added on the Dictionary page, and the change applies from the next line. Checked end to end in the built app (see "What was checked"). **Whether a respelling sounds right has to be judged by ear, word by word.** |
 | Voices page (browse, test, upload) | Implemented, checked inside the running app. **File picker not clicked by hand; full-quality step for uploads has never run.** |
-| Automated tests | Speech server 85, app 145, all passing. Linter clean. |
+| Automated tests | Speech server 90, app 145, all passing. Linter clean. |
 
 Start the speech server and the app with `Start XIV Megaphone.cmd` in the installed
 folder (see "Running it").
@@ -163,7 +163,7 @@ and [docs/development/setup.md](docs/development/setup.md).
 
 | Check | Result |
 |-------|--------|
-| Unit tests | Server: 85 pass (`.venv/bin/python -m unittest discover tests`). App: 145 pass (`npm test`). Both run on 2026-12-26 after the last change. |
+| Unit tests | Server: 90 pass (`.venv/bin/python -m unittest discover tests`), run on 2026-12-27. App: 145 pass (`npm test`), run on 2026-12-26. Each after its last change. |
 | Lint | Biome clean. |
 | Dictionary, end to end, 2026-12-26 | The built Windows app was started a second time with a profile and a port of its own, silent, next to a script standing in for the game; its window was driven through the debugging port and the text sent to the speech server was recorded. "…in Coerthas." went out unchanged; after clicking the word in **Last spoken**, typing "Koh-er-thas" and saving, the same line went out as "…in Koh-er-thas.", with nothing restarted. "COERTHAS" was rewritten too, "Coerthasian" was left alone, "Y’shtola" with a curly apostrophe matched an entry typed with a straight one, and a switched-off entry changed nothing. **Hear your spelling** sent only the sentence holding the word, in the line's voice. |
 | Installed build, 2026-12-26 | The build that passed the end-to-end run was copied to the install folder of the reference machine and started; its files were compared with the tested build (identical), and the settings from before were still there. |
@@ -282,6 +282,13 @@ and [docs/development/setup.md](docs/development/setup.md).
     names and numbers.
 13. **After two seconds of silence** the graphics card lowers its clocks and the next
     line starts about 30 ms later. Accepted, not worked around.
+34. **A line can still lose its last part at a "..."**, rarely. The model sometimes
+    takes a pause for the end of the line: 4 of 307 lines in one evening of play
+    stopped at 60 % of their length or sooner, three of them at a "...". Since 2026-12-27 it may
+    not end before a length the text needs at the very least, which covers those four.
+    An early end in roughly the last third is not caught.
+35. **Renderings from before that change stay on disk** in `cache/zonos3/` and are no
+    longer used; the folder is safe to delete.
 
 ### Server
 
